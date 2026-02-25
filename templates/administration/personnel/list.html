@@ -1,0 +1,111 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Personnel{% endblock %}
+{% block nav_personnel %}active{% endblock %}
+{% block page_title %}Gestion du personnel{% endblock %}
+{% block page_subtitle %}Gérer les livreurs et leurs accès{% endblock %}
+
+{% block content %}
+<div class="admin-section-header">
+    <h2><i class="fas fa-motorcycle"></i> Livreurs</h2>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:personnel_create' %}" class="admin-btn admin-btn-primary">
+            <i class="fas fa-plus"></i> Créer un livreur
+        </a>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="admin-filters">
+    <a href="{% url 'administration:personnel_list' %}" class="admin-filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tous
+    </a>
+    <a href="?status=active" class="admin-filter-btn {% if status_filter == 'active' %}active{% endif %}">
+        <i class="fas fa-check"></i> Actifs
+    </a>
+    <a href="?status=inactive" class="admin-filter-btn {% if status_filter == 'inactive' %}active{% endif %}">
+        <i class="fas fa-ban"></i> Désactivés
+    </a>
+
+    <form method="GET" class="admin-search-box">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher un livreur...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+
+<!-- Tableau -->
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Livreur</th>
+                <th>Téléphone</th>
+                <th>Commune</th>
+                <th>Livraisons effectuées</th>
+                <th>En cours</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in personnel %}
+            <tr>
+                <td>
+                    <div class="admin-user-cell">
+                        <div class="admin-user-avatar" style="background:var(--admin-accent);">
+                            {{ p.user.first_name|default:p.user.username|first|upper }}
+                        </div>
+                        <div>
+                            <div class="admin-user-name">
+                                {{ p.user.get_full_name|default:p.user.username }}
+                            </div>
+                            <div class="admin-user-email">{{ p.user.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ p.user.profile.phone|default:"-" }}</td>
+                <td>{{ p.user.profile.commune|default:"-" }}</td>
+                <td>
+                    <span style="font-weight:700; color:var(--success);">{{ p.delivered }}</span>
+                </td>
+                <td>
+                    {% if p.in_progress > 0 %}
+                    <span style="font-weight:700; color:var(--admin-accent);">{{ p.in_progress }}</span>
+                    {% else %}
+                    <span style="color:var(--gray-400);">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.user.is_active %}
+                    <span class="admin-badge admin-badge-active">Actif</span>
+                    {% else %}
+                    <span class="admin-badge admin-badge-blocked">Désactivé</span>
+                    {% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'administration:personnel_edit' p.user.pk %}" class="admin-btn admin-btn-sm admin-btn-secondary" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="POST" action="{% url 'administration:personnel_toggle' p.user.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        {% if p.user.is_active %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-outline-danger" title="Désactiver" onclick="return confirm('Désactiver ce livreur ?');">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                        {% else %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-success" title="Activer">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--gray-400);">Aucun livreur trouvé</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

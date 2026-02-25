@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} - FAT{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{{ product.name }}</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <a href="{% url 'products:product_list' %}">Boutique</a>
+            <span>/</span>
+            <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+    </div>
+</div>
+
+<section class="product-detail">
+    <div class="container">
+        <div class="product-detail-grid">
+            <!-- Gallery -->
+            <div class="product-gallery" data-aos="fade-right">
+                <div class="main-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainProductImage">
+                    {% else %}
+                    <div style="width:100%;height:450px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;border-radius:var(--radius-lg);">
+                        <i class="fas fa-image" style="font-size:4rem;color:var(--gray-300);"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if product.image2 or product.image3 %}
+                <div class="thumbnails">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="active" data-full="{{ product.image.url }}">
+                    {% endif %}
+                    {% if product.image2 %}
+                    <img src="{{ product.image2.url }}" alt="{{ product.name }}" data-full="{{ product.image2.url }}">
+                    {% endif %}
+                    {% if product.image3 %}
+                    <img src="{{ product.image3.url }}" alt="{{ product.name }}" data-full="{{ product.image3.url }}">
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-detail-info" data-aos="fade-left">
+                <a href="{{ product.category.get_absolute_url }}" class="category-label">
+                    <i class="fas fa-tag" style="font-size:0.7rem;margin-right:4px;"></i> {{ product.category.name }}
+                </a>
+                <h1>{{ product.name }}</h1>
+
+                <div class="price-block">
+                    <span class="current-price">{{ product.price|intcomma }} FCFA</span>
+                    {% if product.old_price %}
+                    <span class="old-price">{{ product.old_price|intcomma }} FCFA</span>
+                    <span class="discount-badge"><i class="fas fa-arrow-down" style="font-size:0.65rem;margin-right:3px;"></i> -{{ product.discount_percent }}%</span>
+                    {% endif %}
+                </div>
+
+                {% if product.description %}
+                <div class="description">
+                    {{ product.description|linebreaks }}
+                </div>
+                {% endif %}
+
+                <!-- Stock Status -->
+                {% if product.in_stock %}
+                <div class="stock-status stock-status-available">
+                    <i class="fas fa-check-circle"></i>
+                    <span>En stock - Disponible</span>
+                </div>
+                {% else %}
+                <div class="stock-status stock-status-unavailable">
+                    <i class="fas fa-times-circle"></i>
+                    <span>Rupture de stock</span>
+                </div>
+                {% endif %}
+
+                <!-- Quantity + Add to Cart -->
+                <div class="quantity-selector">
+                    <button type="button" class="qty-minus"><i class="fas fa-minus"></i></button>
+                    <input type="number" id="productQty" value="1" min="1" max="99">
+                    <button type="button" class="qty-plus"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <div class="add-to-cart-actions">
+                    <button class="btn btn-primary btn-lg" onclick="addToCart({{ product.id }}, document.getElementById('productQty').value)">
+                        <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                    </button>
+                    {% if site_settings.get_whatsapp_link %}
+                    <a href="{{ site_settings.get_whatsapp_link }}?text=Bonjour, je suis intéressé par : {{ product.name }} ({{ product.price|intcomma }} FCFA)%0AVoir le produit : {{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}" 
+                       class="btn btn-success btn-lg" target="_blank">
+                        <i class="fab fa-whatsapp"></i> Commander via WhatsApp
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Product Meta -->
+                <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--gray-200);">
+                    <p style="font-size:0.88rem;color:var(--gray-500);margin-bottom:8px;">
+                        <strong style="color:var(--gray-700);">Catégorie :</strong> 
+                        <a href="{{ product.category.get_absolute_url }}" style="color:var(--primary);">{{ product.category.name }}</a>
+                    </p>
+                    <p style="font-size:0.88rem;color:var(--gray-500);">
+                        <strong style="color:var(--gray-700);">Mode de paiement :</strong> Paiement à la livraison
+                    </p>
+                </div>
+
+                <!-- Garanties -->
+                <div class="product-guarantees">
+                    <div class="guarantee-item">
+                        <i class="fas fa-truck"></i>
+                        <span>Livraison rapide</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Qualité garantie</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Paiement à la livraison</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-headset"></i>
+                        <span>Support 24/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Products -->
+        {% if related_products %}
+        <div class="similar-products">
+            <div class="section-header-row" data-aos="fade-up">
+                <h2><i class="fas fa-th-large" style="color:var(--primary);font-size:1.1rem;margin-right:8px;"></i> Produits similaires</h2>
+                <a href="{{ product.category.get_absolute_url }}">
+                    Voir plus <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="products-grid">
+                {% for p in related_products %}
+                <div class="product-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                    {% if p.discount_percent > 0 %}
+                    <span class="badge">-{{ p.discount_percent }}%</span>
+                    {% endif %}
+                    <div class="product-image">
+                        {# Bouton favori en haut à droite #}
+                        {% if user.is_authenticated %}
+                        <button type="button"
+                                class="product-fav-btn {% if p.id in user_favorites %}is-fav{% endif %}"
+                                data-product-id="{{ p.id }}"
+                                title="{% if p.id in user_favorites %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+                            <i class="{% if p.id in user_favorites %}fas{% else %}far{% endif %} fa-heart"></i>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="product-fav-btn" title="Connectez-vous pour ajouter aux favoris">
+                            <i class="far fa-heart"></i>
+                        </a>
+                        {% endif %}
+                        <a href="{{ p.get_absolute_url }}">
+                            {% if p.image %}
+                            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+                            {% else %}
+                            <div style="width:100%;height:100%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-image" style="font-size:2.5rem;color:var(--gray-300);"></i>
+                            </div>
+                            {% endif %}
+                        </a>
+                        <div class="product-actions">
+                            <button class="action-btn" onclick="addToCart({{ p.id }})" title="Ajouter au panier">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                            <a href="{{ p.get_absolute_url }}" class="action-btn" title="Voir">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ p.category.name }}</span>
+                        <h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+                        <div class="product-price">
+                            <span class="current">{{ p.price|intcomma }} FCFA</span>
+                            {% if p.old_price %}
+                            <span class="old">{{ p.old_price|intcomma }} FCFA</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-card-footer">
+                        <button class="product-quick-add" onclick="addToCart({{ p.id }})">
+                            <i class="fas fa-cart-plus"></i> Ajouter au panier
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,412 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>{% block title %}{{ site_settings.site_name|default:"FAT" }} - {{ site_settings.site_tagline|default:"Furniture Accessories Textiles" }}{% endblock %}</title>
+    <meta name="description" content="{{ site_settings.site_name|default:'FAT' }} - Votre destination pour un intérieur d'exception au Mali. Mobilier, accessoires, textiles et plus encore.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- AOS Animations -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- CSRF token pour les requêtes AJAX (panier, favoris, etc.) - assure que le cookie csrftoken est envoyé -->
+    <form id="csrf-form" style="display: none;" method="post" action="">{% csrf_token %}</form>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Promo Marquee -->
+    <div class="promo-marquee">
+        <div class="promo-marquee-content">
+            {% if site_settings.promo_marquee_lines %}
+                {% for line in site_settings.promo_marquee_lines %}
+                    <span>{{ line }}</span>
+                {% endfor %}
+                {% for line in site_settings.promo_marquee_lines %}
+                    <span>{{ line }}</span>
+                {% endfor %}
+            {% else %}
+                {% if site_settings.free_delivery_min %}
+                <span><i class="fas fa-fire"></i> Livraison GRATUITE pour les commandes de {{ site_settings.free_delivery_min|intcomma }} FCFA et plus</span>
+                {% else %}
+                <span><i class="fas fa-fire"></i> Livraison GRATUITE pour les commandes de 30 000 FCFA et plus</span>
+                {% endif %}
+                <span><i class="fas fa-star"></i> Qualité premium garantie sur tous nos produits</span>
+                <span><i class="fas fa-truck"></i> Livraison rapide partout au Mali</span>
+                <span><i class="fas fa-shield-alt"></i> Paiement sécurisé à la livraison</span>
+                {% if site_settings.free_delivery_min %}
+                <span><i class="fas fa-fire"></i> Livraison GRATUITE pour les commandes de {{ site_settings.free_delivery_min|intcomma }} FCFA et plus</span>
+                {% else %}
+                <span><i class="fas fa-fire"></i> Livraison GRATUITE pour les commandes de 30 000 FCFA et plus</span>
+                {% endif %}
+                <span><i class="fas fa-star"></i> Qualité premium garantie sur tous nos produits</span>
+                <span><i class="fas fa-truck"></i> Livraison rapide partout au Mali</span>
+                <span><i class="fas fa-shield-alt"></i> Paiement sécurisé à la livraison</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container top-bar-inner">
+            <div class="top-bar-left">
+                {% if site_settings.phone %}<span><i class="fas fa-phone-alt"></i> {{ site_settings.phone }}</span>{% endif %}
+                {% if site_settings.email %}<span><i class="fas fa-envelope"></i> {{ site_settings.email }}</span>{% endif %}
+            </div>
+            <div class="top-bar-right">
+                {% if site_settings.schedule %}<span><i class="fas fa-clock"></i> {{ site_settings.schedule }}</span>{% endif %}
+                {% if site_settings.address %}<span><i class="fas fa-map-marker-alt"></i> {{ site_settings.address }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-main">
+            <div class="container navbar-inner">
+                <a href="{% url 'core:home' %}" class="navbar-brand">
+                    <img src="{% static 'images/logo.jpg' %}" alt="{{ site_settings.site_name|default:'FAT' }}" class="navbar-logo">
+                </a>
+
+                <!-- Search Bar -->
+                <form class="navbar-search" action="{% url 'products:product_search' %}" method="GET">
+                    <input type="text" name="q" placeholder="Rechercher un produit, une catégorie..." value="{{ request.GET.q|default:'' }}" autocomplete="off">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+
+                <!-- Nav Actions -->
+                <div class="navbar-actions">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'products:favorites_list' %}" class="nav-action-btn" title="Mes favoris">
+                        <i class="fas fa-heart"></i>
+                        <span class="nav-label">Favoris</span>
+                    </a>
+                    <div class="nav-dropdown">
+                        <a href="#" class="nav-action-btn" onclick="event.preventDefault();">
+                            <i class="fas fa-user-circle"></i>
+                            <span class="nav-label">{{ user.first_name|default:user.username }}</span>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="{% url 'accounts:profile' %}"><i class="fas fa-user-edit"></i> Mon profil</a>
+                            <a href="{% url 'accounts:order_history' %}"><i class="fas fa-box"></i> Mes commandes</a>
+                            <a href="{% url 'products:favorites_list' %}"><i class="fas fa-heart"></i> Mes favoris</a>
+                            <hr>
+                            <a href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-action-btn">
+                        <i class="fas fa-user"></i>
+                        <span class="nav-label">Connexion</span>
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'cart:cart_detail' %}" class="nav-action-btn cart-btn">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="cart-count" id="cart-count">{{ cart|length }}</span>
+                        <span class="nav-label"></span>
+                    </a>
+                </div>
+
+                <!-- Mobile Toggle -->
+                <button class="mobile-toggle" id="mobile-toggle">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Category Navigation Bar -->
+        {% if categories_nav %}
+        <div class="category-bar">
+            <div class="container category-bar-inner">
+                <a href="{% url 'products:product_list' %}" class="category-bar-link category-bar-all">
+                    <i class="fas fa-th"></i> Tous
+                </a>
+                {% for cat in categories_nav %}
+                <a href="{{ cat.get_absolute_url }}" class="category-bar-link">
+                    <i class="{{ cat.icon_class|default:'fas fa-tag' }}"></i>
+                    {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobile-menu">
+            <form class="mobile-search" action="{% url 'products:product_search' %}" method="GET">
+                <input type="text" name="q" placeholder="Rechercher un produit...">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <a href="{% url 'core:home' %}"><i class="fas fa-home" style="width:20px;"></i> Accueil</a>
+            <a href="{% url 'products:product_list' %}"><i class="fas fa-store" style="width:20px;"></i> Boutique</a>
+            <a href="{% url 'core:about' %}"><i class="fas fa-info-circle" style="width:20px;"></i> À propos</a>
+            <a href="{% url 'core:contact' %}"><i class="fas fa-envelope" style="width:20px;"></i> Contact</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}"><i class="fas fa-user" style="width:20px;"></i> Mon profil</a>
+            <a href="{% url 'accounts:order_history' %}"><i class="fas fa-box" style="width:20px;"></i> Mes commandes</a>
+            <a href="{% url 'products:favorites_list' %}"><i class="fas fa-heart" style="width:20px;"></i> Mes favoris</a>
+            <a href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt" style="width:20px;"></i> Déconnexion</a>
+            {% else %}
+            <a href="{% url 'accounts:login' %}"><i class="fas fa-sign-in-alt" style="width:20px;"></i> Connexion</a>
+            <a href="{% url 'accounts:register' %}"><i class="fas fa-user-plus" style="width:20px;"></i> Inscription</a>
+            <a href="{% url 'orders:order_track' %}"><i class="fas fa-map-marker-alt" style="width:20px;"></i> Suivre ma commande</a>
+            {% endif %}
+            <a href="{% url 'cart:cart_detail' %}"><i class="fas fa-shopping-bag" style="width:20px;"></i> Panier ({{ cart|length }})</a>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" data-aos="fade-down">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col" data-aos="fade-up">
+                    <img src="{% static 'images/logo.jpg' %}" alt="{{ site_settings.site_name|default:'FAT' }}" class="footer-logo">
+                    <p>{{ site_settings.site_tagline|default:"Furniture Accessories Textiles" }} - Votre destination pour un intérieur d'exception. Qualité, style et service au meilleur prix.</p>
+                    <div class="footer-social">
+                        {% if site_settings.facebook_url %}<a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" title="Facebook"><i class="fab fa-facebook-f"></i></a>{% endif %}
+                        {% if site_settings.instagram_url %}<a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>{% endif %}
+                        {% if site_settings.get_whatsapp_link %}<a href="{{ site_settings.get_whatsapp_link }}" target="_blank" rel="noopener" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>{% endif %}
+                        {% if site_settings.tiktok_url %}<a href="{{ site_settings.tiktok_url }}" target="_blank" rel="noopener" title="TikTok"><i class="fab fa-tiktok"></i></a>{% endif %}
+                    </div>
+                </div>
+
+                <div class="footer-col" data-aos="fade-up" data-aos-delay="100">
+                    <h4>Liens rapides</h4>
+                    <ul>
+                        <li><a href="{% url 'core:home' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> Accueil</a></li>
+                        <li><a href="{% url 'products:product_list' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> Boutique</a></li>
+                        <li><a href="{% url 'orders:order_track' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> Suivre ma commande</a></li>
+                        <li><a href="{% url 'core:about' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> À propos</a></li>
+                        <li><a href="{% url 'core:contact' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col" data-aos="fade-up" data-aos-delay="200">
+                    <h4>Catégories</h4>
+                    <ul>
+                        <li><a href="{% url 'products:product_list' %}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> Toutes</a></li>
+                        {% for cat in categories_nav %}
+                        <li><a href="{{ cat.get_absolute_url }}"><i class="fas fa-chevron-right" style="font-size:0.6rem;"></i> {{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="footer-col" data-aos="fade-up" data-aos-delay="300">
+                    <h4>Contact</h4>
+                    <ul class="footer-contact">
+                        {% if site_settings.address %}<li><i class="fas fa-map-marker-alt"></i> {{ site_settings.address }}</li>{% endif %}
+                        {% if site_settings.phone %}<li><i class="fas fa-phone-alt"></i> {{ site_settings.phone }}</li>{% endif %}
+                        {% if site_settings.email %}<li><i class="fas fa-envelope"></i> {{ site_settings.email }}</li>{% endif %}
+                        {% if site_settings.schedule %}<li><i class="fas fa-clock"></i> {{ site_settings.schedule }}</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>{{ site_settings.copyright_text|default:"© 2026 FAT - Furniture Accessories Textiles. Tous droits réservés." }}</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    {% if site_settings.get_whatsapp_link %}<a href="{{ site_settings.get_whatsapp_link }}" class="whatsapp-float" target="_blank" title="Contactez-nous sur WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>{% endif %}
+
+    <!-- Scroll to Top -->
+    <button class="scroll-top" id="scroll-top" title="Retour en haut">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+        <a href="{% url 'core:home' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}" data-page="home">
+            <i class="fas fa-home"></i>
+            <span>Accueil</span>
+        </a>
+        <a href="{% url 'products:product_list' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}" data-page="shop">
+            <i class="fas fa-store"></i>
+            <span>Boutique</span>
+        </a>
+        <a href="{% url 'cart:cart_detail' %}" class="bottom-nav-item bottom-nav-cart {% if request.resolver_match.url_name == 'cart_detail' %}active{% endif %}" data-page="cart">
+            <div class="bottom-nav-cart-icon">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="bottom-nav-badge" id="bottom-cart-count">{{ cart|length }}</span>
+            </div>
+            <span>Panier</span>
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'accounts:profile' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" data-page="profile">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="bottom-nav-item" data-page="login">
+            <i class="fas fa-user"></i>
+            <span>Connexion</span>
+        </a>
+        {% endif %}
+        <button class="bottom-nav-item" id="bottom-nav-menu-btn" data-page="menu">
+            <i class="fas fa-bars"></i>
+            <span>Menu</span>
+        </button>
+    </nav>
+
+    <!-- Mobile Fullscreen Menu Overlay -->
+    <div class="mobile-fullscreen-menu" id="mobile-fullscreen-menu">
+        <div class="mobile-fs-header">
+            <img src="{% static 'images/logo.jpg' %}" alt="{{ site_settings.site_name|default:'FAT' }}" class="mobile-fs-logo">
+            <button class="mobile-fs-close" id="mobile-fs-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-fs-search">
+            <form action="{% url 'products:product_search' %}" method="GET">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" placeholder="Rechercher un produit..." value="{{ request.GET.q|default:'' }}">
+            </form>
+        </div>
+        <div class="mobile-fs-links">
+            <a href="{% url 'core:home' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-home"></i></div>
+                <span>Accueil</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'products:product_list' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-store"></i></div>
+                <span>Boutique</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% if categories_nav %}
+            <div class="mobile-fs-divider">Catégories</div>
+            {% for cat in categories_nav %}
+            <a href="{{ cat.get_absolute_url }}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="{{ cat.icon_class|default:'fas fa-tag' }}"></i></div>
+                <span>{{ cat.name }}</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% endfor %}
+            {% endif %}
+            <div class="mobile-fs-divider">Mon compte</div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-user-circle"></i></div>
+                <span>Mon profil</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'accounts:order_history' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-box"></i></div>
+                <span>Mes commandes</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'products:favorites_list' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-heart"></i></div>
+                <span>Mes favoris</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'orders:order_track' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <span>Suivre ma commande</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% else %}
+            <a href="{% url 'accounts:login' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-sign-in-alt"></i></div>
+                <span>Connexion</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'accounts:register' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-user-plus"></i></div>
+                <span>Inscription</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'orders:order_track' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <span>Suivre ma commande</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% endif %}
+            <div class="mobile-fs-divider">Informations</div>
+            <a href="{% url 'core:about' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-info-circle"></i></div>
+                <span>À propos</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            <a href="{% url 'core:contact' %}" class="mobile-fs-link">
+                <div class="mobile-fs-link-icon"><i class="fas fa-envelope"></i></div>
+                <span>Contact</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:logout' %}" class="mobile-fs-link mobile-fs-link-danger">
+                <div class="mobile-fs-link-icon"><i class="fas fa-sign-out-alt"></i></div>
+                <span>Déconnexion</span>
+                <i class="fas fa-chevron-right mobile-fs-arrow"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% if site_settings.phone or site_settings.email %}
+        <div class="mobile-fs-footer">
+            {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}"><i class="fas fa-phone-alt"></i> {{ site_settings.phone }}</a>{% endif %}
+            {% if site_settings.email %}<a href="mailto:{{ site_settings.email }}"><i class="fas fa-envelope"></i> {{ site_settings.email }}</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <script>
+        AOS.init({
+            duration: 700,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 40
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}À propos - FAT{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>À propos de FAT</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>À propos</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <img src="{% static 'images/logo.jpg' %}" alt="FAT Logo" style="height: 120px; margin-bottom: 30px; border-radius: 12px;">
+            <h2 style="font-size: 2rem; color: var(--gray-900); margin-bottom: 20px;">
+                Furniture Accessories Textiles
+            </h2>
+            <p style="font-size: 1.1rem; color: var(--gray-600); line-height: 1.8; margin-bottom: 30px;">
+                FAT est votre destination de confiance pour tout ce qui concerne l'ameublement et la décoration intérieure. 
+                Nous proposons une gamme complète de mobilier, d'accessoires décoratifs, de textiles de qualité et 
+                d'électroménager pour transformer votre espace de vie.
+            </p>
+            <p style="font-size: 1.1rem; color: var(--gray-600); line-height: 1.8; margin-bottom: 30px;">
+                Notre mission est de rendre le design d'intérieur accessible à tous, en offrant des produits de qualité 
+                à des prix compétitifs. Chaque article est soigneusement sélectionné pour allier esthétique, 
+                fonctionnalité et durabilité.
+            </p>
+        </div>
+
+        <div class="features-grid" style="margin-top: 50px;">
+            <div class="feature-card animate-on-scroll">
+                <div class="icon"><i class="fas fa-gem"></i></div>
+                <h3>Qualité Premium</h3>
+                <p>Des produits sélectionnés avec soin auprès des meilleurs fournisseurs.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="icon"><i class="fas fa-tags"></i></div>
+                <h3>Prix Compétitifs</h3>
+                <p>Le meilleur rapport qualité-prix du marché.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="icon"><i class="fas fa-heart"></i></div>
+                <h3>Service Client</h3>
+                <p>Une équipe dédiée à votre satisfaction.</p>
+            </div>
+            <div class="feature-card animate-on-scroll">
+                <div class="icon"><i class="fas fa-sync-alt"></i></div>
+                <h3>Nouveautés Régulières</h3>
+                <p>Notre catalogue est constamment enrichi de nouvelles collections.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

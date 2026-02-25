@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Mon profil - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">Mon Profil</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Mon profil</span>
+        </div>
+    </div>
+</div>
+
+<section class="profile-page">
+    <div class="container">
+
+        <!-- Informations personnelles -->
+        <div class="profile-card" data-aos="fade-up">
+            <h1><i class="fas fa-user-edit"></i> Mes informations</h1>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label>Nom</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <div class="phone-input-group">
+                        <span class="phone-prefix">+223</span>
+                        {{ form.phone }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Adresse</label>
+                    {{ form.address }}
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quartier</label>
+                        {{ form.quartier }}
+                    </div>
+                    <div class="form-group">
+                        <label>Commune</label>
+                        {{ form.commune }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ville</label>
+                    {{ form.city }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">
+                    <i class="fas fa-save"></i> Enregistrer les modifications
+                </button>
+            </form>
+
+            <div style="display: flex; gap: 16px; justify-content: center; margin-top: 24px; flex-wrap: wrap;">
+                <a href="{% url 'accounts:order_history' %}" style="color: var(--orange); font-weight: 600;">
+                    <i class="fas fa-box"></i> Mes commandes
+                </a>
+                <a href="{% url 'products:favorites_list' %}" style="color: var(--orange); font-weight: 600;">
+                    <i class="fas fa-heart"></i> Mes favoris
+                </a>
+                <a href="{% url 'accounts:password_reset' %}" style="color: var(--blue); font-weight: 600;">
+                    <i class="fas fa-lock"></i> Changer mot de passe
+                </a>
+            </div>
+        </div>
+
+        <!-- Commandes récentes -->
+        <div class="profile-section" data-aos="fade-up" data-aos-delay="100">
+            <div class="profile-section-header">
+                <h2><i class="fas fa-shopping-bag"></i> Mes commandes récentes</h2>
+                <a href="{% url 'accounts:order_history' %}" class="profile-section-link">
+                    Voir tout <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if recent_orders %}
+            <div class="profile-orders-list">
+                {% for order in recent_orders %}
+                <div class="profile-order-card">
+                    <div class="profile-order-header">
+                        <div class="profile-order-number">
+                            <i class="fas fa-receipt"></i>
+                            <span>{{ order.order_number }}</span>
+                        </div>
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="profile-order-items">
+                        {% for item in order.items.all %}
+                        <div class="profile-order-item">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="profile-order-item-img">
+                            {% else %}
+                            <div class="profile-order-item-img profile-order-item-placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            {% endif %}
+                            <div class="profile-order-item-info">
+                                <span class="profile-order-item-name">{{ item.product.name|truncatechars:40 }}</span>
+                                <span class="profile-order-item-qty">x{{ item.quantity }} &middot; {{ item.price|intcomma }} F</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="profile-order-footer">
+                        <span class="profile-order-date">
+                            <i class="fas fa-calendar-alt"></i> {{ order.created|date:"d/m/Y" }}
+                        </span>
+                        <span class="profile-order-total">{{ order.total|intcomma }} FCFA</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="profile-section-empty">
+                <i class="fas fa-box-open"></i>
+                <p>Aucune commande pour le moment.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-shopping-bag"></i> Découvrir nos produits
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Favoris -->
+        <div class="profile-section" data-aos="fade-up" data-aos-delay="200">
+            <div class="profile-section-header">
+                <h2><i class="fas fa-heart"></i> Mes favoris</h2>
+                <a href="{% url 'products:favorites_list' %}" class="profile-section-link">
+                    Voir tout <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if favorites %}
+            <div class="profile-favorites-grid">
+                {% for fav in favorites %}
+                <a href="{{ fav.product.get_absolute_url }}" class="profile-favorite-card">
+                    <div class="profile-favorite-img">
+                        {% if fav.product.image %}
+                        <img src="{{ fav.product.image.url }}" alt="{{ fav.product.name }}">
+                        {% else %}
+                        <div class="profile-favorite-placeholder"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="profile-favorite-info">
+                        <span class="profile-favorite-name">{{ fav.product.name|truncatechars:30 }}</span>
+                        <span class="profile-favorite-price">{{ fav.product.price|intcomma }} F</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="profile-section-empty">
+                <i class="fas fa-heart"></i>
+                <p>Aucun produit en favori.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-shopping-bag"></i> Découvrir nos produits
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

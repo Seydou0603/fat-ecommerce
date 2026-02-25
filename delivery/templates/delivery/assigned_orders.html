@@ -1,0 +1,98 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Mes commandes - Espace Livreur{% endblock %}
+
+{% block page_title %}Mes commandes{% endblock %}
+
+{% block content %}
+
+<!-- Filtres -->
+<div class="delivery-filters">
+    <a href="{% url 'delivery:assigned_orders' %}" class="filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> En cours
+    </a>
+    <a href="{% url 'delivery:assigned_orders' %}?status=assigned" class="filter-btn {% if status_filter == 'assigned' %}active{% endif %}">
+        <i class="fas fa-clock"></i> Assignées
+    </a>
+    <a href="{% url 'delivery:assigned_orders' %}?status=shipping" class="filter-btn {% if status_filter == 'shipping' %}active{% endif %}">
+        <i class="fas fa-truck"></i> En livraison
+    </a>
+    <a href="{% url 'delivery:assigned_orders' %}?status=delivered" class="filter-btn {% if status_filter == 'delivered' %}active{% endif %}">
+        <i class="fas fa-check-circle"></i> Livrées
+    </a>
+    <a href="{% url 'delivery:assigned_orders' %}?status=cancelled" class="filter-btn {% if status_filter == 'cancelled' %}active{% endif %}">
+        <i class="fas fa-times-circle"></i> Annulées
+    </a>
+</div>
+
+{% if orders %}
+<div class="orders-cards">
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-card-header">
+            <span class="order-number">{{ order.order_number }}</span>
+            <span class="order-status status-badge status-{{ order.status }}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+        <div class="order-card-body">
+            <div class="order-info-row">
+                <i class="fas fa-user"></i>
+                <span>{{ order.full_name }}</span>
+            </div>
+            <div class="order-info-row">
+                <i class="fas fa-phone"></i>
+                <span>{{ order.phone }}</span>
+            </div>
+            <div class="order-info-row">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>{{ order.full_address }}</span>
+            </div>
+            <div class="order-info-row">
+                <i class="fas fa-calendar"></i>
+                <span>{{ order.created|date:"d/m/Y à H:i" }}</span>
+            </div>
+            <div class="order-info-row">
+                <i class="fas fa-money-bill-wave"></i>
+                <span class="order-total">{{ order.total|intcomma }} FCFA</span>
+            </div>
+        </div>
+        <div class="order-card-actions">
+            <a href="{% url 'delivery:order_detail' order.order_number %}" class="btn btn-sm btn-outline-delivery">
+                <i class="fas fa-eye"></i> Détails
+            </a>
+            {% if not order.delivery_accepted %}
+            <form method="post" action="{% url 'delivery:accept_delivery' order.order_number %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fas fa-check"></i> Accepter
+                </button>
+            </form>
+            {% elif order.status == 'shipping' %}
+            <form method="post" action="{% url 'delivery:confirm_delivery' order.order_number %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Confirmer la livraison de cette commande ?');">
+                    <i class="fas fa-check-double"></i> Livré
+                </button>
+            </form>
+            <form method="post" action="{% url 'delivery:cancel_order' order.order_number %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Le client a refusé ? Annuler cette commande ?');">
+                    <i class="fas fa-ban"></i> Refusée
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="delivery-empty">
+    <i class="fas fa-box-open"></i>
+    <h3>Aucune commande</h3>
+    <p>Aucune commande ne correspond à ce filtre.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Statistiques - Espace Livreur{% endblock %}
+
+{% block page_title %}Mes statistiques{% endblock %}
+
+{% block content %}
+
+<!-- Stats Overview -->
+<div class="stats-grid">
+    <div class="stat-card stat-card-green">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_delivered }}</h3>
+            <p>Commandes livrées</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-blue">
+        <div class="stat-icon">
+            <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_in_progress }}</h3>
+            <p>En cours de livraison</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-orange">
+        <div class="stat-icon">
+            <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_assigned }}</h3>
+            <p>Total assignées</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-red">
+        <div class="stat-icon">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_cancelled }}</h3>
+            <p>Annulées</p>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Stats -->
+<div class="stats-details-grid">
+    <div class="stats-detail-card">
+        <h3><i class="fas fa-calendar-alt"></i> 30 derniers jours</h3>
+        <div class="stats-detail-content">
+            <div class="stats-big-number">
+                <span class="big-num">{{ recent_delivered }}</span>
+                <span class="big-label">livraisons effectuées</span>
+            </div>
+        </div>
+    </div>
+    <div class="stats-detail-card">
+        <h3><i class="fas fa-money-bill-wave"></i> Montant total livré</h3>
+        <div class="stats-detail-content">
+            <div class="stats-big-number">
+                <span class="big-num big-num-amount">{{ total_amount|intcomma }}</span>
+                <span class="big-label">FCFA</span>
+            </div>
+        </div>
+    </div>
+    <div class="stats-detail-card">
+        <h3><i class="fas fa-percentage"></i> Taux de réussite</h3>
+        <div class="stats-detail-content">
+            <div class="stats-big-number">
+                {% if total_assigned > 0 %}
+                <span class="big-num">{% widthratio total_delivered total_assigned 100 %}%</span>
+                {% else %}
+                <span class="big-num">0%</span>
+                {% endif %}
+                <span class="big-label">livraisons réussies</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

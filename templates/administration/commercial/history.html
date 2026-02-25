@@ -1,0 +1,87 @@
+{% extends 'administration/base_commercial.html' %}
+{% load humanize %}
+{% block title %}Historique{% endblock %}
+{% block nav_commercial_history %}active{% endblock %}
+{% block page_title %}Historique des commandes{% endblock %}
+{% block page_subtitle %}Commandes envoyées au magasin ou annulées{% endblock %}
+
+{% block content %}
+<a href="{% if use_commercial_space %}{% url 'commercial:dashboard' %}{% else %}{% url 'administration:commercial_dashboard' %}{% endif %}" class="admin-back-link"><i class="fas fa-arrow-left"></i> Tableau de bord</a>
+
+<!-- Filtres -->
+<div class="admin-filters" style="margin-bottom:20px;">
+    <a href="{% if use_commercial_space %}{% url 'commercial:history' %}{% else %}{% url 'administration:commercial_history' %}{% endif %}" class="admin-filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tout
+    </a>
+    <a href="{% if use_commercial_space %}{% url 'commercial:history' %}{% else %}{% url 'administration:commercial_history' %}{% endif %}?status=sent" class="admin-filter-btn {% if status_filter == 'sent' %}active{% endif %}">
+        <i class="fas fa-paper-plane"></i> Envoyées au magasin
+    </a>
+    <a href="{% if use_commercial_space %}{% url 'commercial:history' %}{% else %}{% url 'administration:commercial_history' %}{% endif %}?status=cancelled" class="admin-filter-btn {% if status_filter == 'cancelled' %}active{% endif %}">
+        <i class="fas fa-times-circle"></i> Annulées
+    </a>
+</div>
+
+<form method="GET" class="admin-search-box" style="margin-bottom:20px;">
+    <input type="text" name="q" value="{{ search }}" placeholder="N° commande, client, téléphone...">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <button type="submit"><i class="fas fa-search"></i></button>
+</form>
+
+{% if orders %}
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Total</th>
+                <th>Date traitement</th>
+                <th>Statut / Motif</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr{% if order.status == 'cancelled' %} style="background:#FFF5F5;"{% endif %}>
+                <td><a href="{% if use_commercial_space %}{% url 'commercial:order_detail' order.pk %}{% else %}{% url 'administration:commercial_order_detail' order.pk %}{% endif %}" class="admin-table-link">{{ order.order_number }}</a></td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.phone }}</td>
+                <td><strong>{{ order.total|intcomma }} F</strong></td>
+                <td>
+                    {% if order.commercial_validated_at %}
+                        <span style="color:#065F46;"><i class="fas fa-calendar-check"></i> {{ order.commercial_validated_at|date:"d/m/Y H:i" }}</span>
+                    {% elif order.status == 'cancelled' %}
+                        {{ order.updated|date:"d/m/Y H:i" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.status == 'cancelled' %}
+                        <span class="status-badge status-cancelled">Annulée</span>
+                        {% if order.cancel_reason %}<br><span style="color:#6B7280;font-size:0.8rem;">{{ order.cancel_reason|truncatewords:12 }}</span>{% endif %}
+                    {% else %}
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        {% if order.assigned_magasinier %}
+                            <br><span style="color:#6B7280;font-size:0.8rem;">→ {{ order.assigned_magasinier.get_full_name|default:order.assigned_magasinier.username }}</span>
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% if use_commercial_space %}{% url 'commercial:order_detail' order.pk %}{% else %}{% url 'administration:commercial_order_detail' order.pk %}{% endif %}" class="admin-btn admin-btn-sm admin-btn-outline"><i class="fas fa-eye"></i> Voir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p style="color:var(--gray-400);font-size:0.85rem;">Affichage des 100 derniers enregistrements.</p>
+{% else %}
+<div class="admin-empty" style="text-align:center; padding:40px;">
+    <i class="fas fa-history" style="font-size:3rem; color:var(--gray-400);"></i>
+    <h3>Aucun historique</h3>
+    <p>Vous n'avez pas encore de commandes traitées (envoyées au magasin ou annulées).</p>
+</div>
+{% endif %}
+{% endblock %}

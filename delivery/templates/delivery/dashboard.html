@@ -1,0 +1,262 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord - Espace Livreur{% endblock %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-card-orange">
+        <div class="stat-icon">
+            <i class="fas fa-hand-paper"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_available }}</h3>
+            <p>Commandes disponibles</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-blue">
+        <div class="stat-icon">
+            <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_in_progress }}</h3>
+            <p>Mes livraisons en cours</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-green">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_delivered }}</h3>
+            <p>Livrées par moi</p>
+        </div>
+    </div>
+    <div class="stat-card stat-card-purple">
+        <div class="stat-icon">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ unread_notifications }}</h3>
+            <p>Notifications</p>
+        </div>
+    </div>
+</div>
+
+<!-- Commandes disponibles à prendre -->
+{% if available_orders %}
+<div class="delivery-section">
+    <div class="section-title">
+        <h2><i class="fas fa-hand-paper"></i> Commandes disponibles</h2>
+        <span class="badge-count" style="background:#4CAF50;">{{ available_orders|length }}</span>
+    </div>
+    <p style="color:#555;margin-bottom:15px;">Ces commandes n'ont pas encore de livreur. Vous pouvez les prendre en charge directement.</p>
+    <div class="orders-cards">
+        {% for order in available_orders %}
+        <div class="order-card" style="border-left:4px solid #4CAF50;">
+            <div class="order-card-header">
+                <span class="order-number">{{ order.order_number }}</span>
+                <span class="status-badge" style="background:#E8F5E9;color:#2E7D32;">Disponible</span>
+            </div>
+            <div class="order-card-body">
+                <div class="order-info-row">
+                    <i class="fas fa-user"></i>
+                    <span>{{ order.full_name }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-phone"></i>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ order.commune }}, {{ order.quartier }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span class="order-total">{{ order.total|intcomma }} FCFA</span>
+                </div>
+            </div>
+            <div class="order-card-actions">
+                <a href="{% url 'delivery:order_detail' order.order_number %}" class="btn btn-sm btn-outline-delivery">
+                    <i class="fas fa-eye"></i> Détails
+                </a>
+                <form method="post" action="{% url 'delivery:take_order' order.order_number %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm" style="background:#4CAF50;color:white;border:none;" onclick="return confirm('Prendre en charge cette commande ?');">
+                        <i class="fas fa-hand-paper"></i> Prendre
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Commandes assignées à moi (en attente d'acceptation) -->
+{% if pending_assignments %}
+<div class="delivery-section">
+    <div class="section-title">
+        <h2><i class="fas fa-exclamation-circle"></i> Commandes à accepter</h2>
+        <span class="badge-count">{{ pending_assignments|length }}</span>
+    </div>
+    <div class="orders-cards">
+        {% for order in pending_assignments %}
+        <div class="order-card order-card-pending">
+            <div class="order-card-header">
+                <span class="order-number">{{ order.order_number }}</span>
+                <span class="order-status status-badge status-assigned">Assignée</span>
+            </div>
+            <div class="order-card-body">
+                <div class="order-info-row">
+                    <i class="fas fa-user"></i>
+                    <span>{{ order.full_name }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-phone"></i>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ order.full_address }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span class="order-total">{{ order.total|intcomma }} FCFA</span>
+                </div>
+            </div>
+            <div class="order-card-actions">
+                <a href="{% url 'delivery:order_detail' order.order_number %}" class="btn btn-sm btn-outline-delivery">
+                    <i class="fas fa-eye"></i> Détails
+                </a>
+                <form method="post" action="{% url 'delivery:accept_delivery' order.order_number %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fas fa-check"></i> Accepter
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Mes commandes en cours -->
+{% if my_orders %}
+<div class="delivery-section">
+    <div class="section-title">
+        <h2><i class="fas fa-truck"></i> Mes livraisons en cours</h2>
+        <a href="{% url 'delivery:assigned_orders' %}" class="view-all-link">Voir tout <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="orders-cards">
+        {% for order in my_orders %}
+        <div class="order-card">
+            <div class="order-card-header">
+                <span class="order-number">{{ order.order_number }}</span>
+                <span class="order-status status-badge status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+            <div class="order-card-body">
+                <div class="order-info-row">
+                    <i class="fas fa-user"></i>
+                    <span>{{ order.full_name }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ order.full_address }}</span>
+                </div>
+                <div class="order-info-row">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span class="order-total">{{ order.total|intcomma }} FCFA</span>
+                </div>
+            </div>
+            <div class="order-card-actions">
+                <a href="{% url 'delivery:order_detail' order.order_number %}" class="btn btn-sm btn-outline-delivery">
+                    <i class="fas fa-eye"></i> Détails
+                </a>
+                {% if order.status == 'shipping' %}
+                <form method="post" action="{% url 'delivery:confirm_delivery' order.order_number %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Confirmer la livraison ?');">
+                        <i class="fas fa-check-double"></i> Livré
+                    </button>
+                </form>
+                <form method="post" action="{% url 'delivery:cancel_order' order.order_number %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Le client a refusé ? Annuler cette commande ?');">
+                        <i class="fas fa-ban"></i> Refusée
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Toutes les commandes récentes -->
+<div class="delivery-section">
+    <div class="section-title">
+        <h2><i class="fas fa-list-alt"></i> Dernières commandes</h2>
+        <a href="{% url 'delivery:all_orders' %}" class="view-all-link">Tout voir <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    {% if all_recent_orders %}
+    <div class="delivery-table-wrapper">
+        <table class="delivery-table">
+            <thead>
+                <tr>
+                    <th>N° Commande</th>
+                    <th>Client</th>
+                    <th>Adresse</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th>Livreur</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in all_recent_orders %}
+                <tr>
+                    <td><strong>{{ order.order_number }}</strong></td>
+                    <td>{{ order.full_name }}</td>
+                    <td>{{ order.commune }}, {{ order.quartier }}</td>
+                    <td><strong>{{ order.total|intcomma }} FCFA</strong></td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if order.delivery_person %}
+                            {{ order.delivery_person.first_name|default:order.delivery_person.username }}
+                            {% if order.delivery_person == request.user %}
+                                <span style="color:#E8771A;font-weight:600;">(moi)</span>
+                            {% endif %}
+                        {% else %}
+                            <span style="color:#9E9E9E;">Non assigné</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ order.created|date:"d/m/Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="delivery-empty">
+        <i class="fas fa-inbox"></i>
+        <h3>Aucune commande</h3>
+        <p>Il n'y a pas encore de commande dans le système.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

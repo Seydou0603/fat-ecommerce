@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B4F8A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Connexion Commercial - FAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+    <div class="admin-login-body">
+        <div class="admin-login-wrapper">
+            <div class="admin-login-left">
+                <div class="admin-login-left-content">
+                    <div class="admin-login-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h2>Espace Commercial</h2>
+                    <p>Connectez-vous pour traiter les commandes, valider les disponibilités et les envoyer au magasinier.</p>
+                </div>
+            </div>
+            <div class="admin-login-right">
+                <div class="admin-login-form-container">
+                    <div class="admin-login-logo">
+                        <img src="{% static 'images/logo.jpg' %}" alt="FAT">
+                    </div>
+                    <h1>Connexion</h1>
+                    <p class="admin-login-subtitle">Accédez à votre espace commercial</p>
+
+                    {% if messages %}
+                    <div style="margin-bottom: 16px;">
+                        {% for message in messages %}
+                        <div class="admin-alert admin-alert-{{ message.tags }}">
+                            <span>{{ message }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="" class="admin-login-form">
+                        {% csrf_token %}
+                        <div>
+                            <label><i class="fas fa-phone-alt"></i> Téléphone</label>
+                            <div class="phone-input-group">
+                                <span class="phone-prefix">+223</span>
+                                <input type="text" name="phone" placeholder="XX XX XX XX" required autofocus inputmode="tel">
+                            </div>
+                        </div>
+                        <div>
+                            <label><i class="fas fa-lock"></i> Mot de passe</label>
+                            <input type="password" name="password" placeholder="Votre mot de passe" required>
+                        </div>
+                        <button type="submit" class="admin-login-btn">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter
+                        </button>
+                    </form>
+
+                    <div class="admin-login-footer">
+                        <p><i class="fas fa-shield-halved"></i> Accès réservé aux commerciaux FAT</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

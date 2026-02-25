@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Session expirée - FAT{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-container" data-aos="fade-up">
+        <div class="error-icon error-icon-warning">
+            <i class="fas fa-clock"></i>
+        </div>
+        <h1 class="error-code">403</h1>
+        <h2 class="error-title">Session expirée</h2>
+        <p class="error-message">
+            Votre session a expiré ou le formulaire n'a pas pu être vérifié.
+            Cela arrive souvent quand une page reste ouverte trop longtemps.
+            Veuillez rafraîchir la page et réessayer.
+        </p>
+        <div class="error-actions">
+            <button onclick="history.back()" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Retour au formulaire
+            </button>
+            <a href="/" class="btn btn-outline">
+                <i class="fas fa-home"></i> Retour à l'accueil
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

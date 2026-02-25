@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">Contactez-nous</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Contact</span>
+        </div>
+    </div>
+</div>
+
+<section class="contact-section">
+    <div class="container">
+        <div class="contact-grid">
+            <div data-aos="fade-right">
+                <h2 style="font-size: 1.6rem; margin-bottom: 8px; color: var(--gray-900);">Restons en contact</h2>
+                <p style="color: var(--gray-500); margin-bottom: 30px;">N'hésitez pas à nous contacter pour toute question, conseil ou demande de devis. Notre équipe se fera un plaisir de vous répondre.</p>
+
+                <div class="contact-info-card" data-aos="fade-up">
+                    <div class="contact-info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h4>Adresse</h4>
+                        <p>Bamako, Mali</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="contact-info-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div>
+                        <h4>Téléphone</h4>
+                        <p>+223 XX XX XX XX</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="contact-info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <h4>Email</h4>
+                        <p>contact@fat-store.com</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="contact-info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h4>Horaires</h4>
+                        <p>Lundi - Samedi : 8h - 18h</p>
+                    </div>
+                </div>
+            </div>
+
+            <div data-aos="fade-left">
+                <div style="background: var(--white); border-radius: var(--radius-md); padding: 30px; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 24px;">Envoyez-nous un message</h3>
+                    <form>
+                        {% csrf_token %}
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Prénom</label>
+                                <input type="text" class="form-input" placeholder="Votre prénom">
+                            </div>
+                            <div class="form-group">
+                                <label>Nom</label>
+                                <input type="text" class="form-input" placeholder="Votre nom">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" class="form-input" placeholder="votre@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Téléphone</label>
+                            <input type="tel" class="form-input" placeholder="+223 XX XX XX XX">
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea class="form-input" rows="4" placeholder="Votre message..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-paper-plane"></i> Envoyer le message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

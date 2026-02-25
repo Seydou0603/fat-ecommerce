@@ -1,0 +1,237 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_subtitle %}Vue d'ensemble de votre boutique{% endblock %}
+
+{% block content %}
+<!-- Raccourcis rapides -->
+<div class="admin-quick-actions">
+    <a href="{% url 'administration:order_list' %}" class="admin-quick-action" title="Voir les commandes">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Commandes</span>
+    </a>
+    {% if back_office_is_admin %}
+    <a href="{% url 'administration:product_list' %}" class="admin-quick-action" title="Gérer les produits">
+        <i class="fas fa-box-open"></i>
+        <span>Produits</span>
+    </a>
+    <a href="{% url 'administration:category_list' %}" class="admin-quick-action" title="Catégories">
+        <i class="fas fa-tags"></i>
+        <span>Catégories</span>
+    </a>
+    <a href="{% url 'administration:user_list' %}" class="admin-quick-action" title="Utilisateurs">
+        <i class="fas fa-users"></i>
+        <span>Clients</span>
+    </a>
+    <a href="{% url 'administration:sales_dashboard' %}" class="admin-quick-action" title="Tableau des ventes">
+        <i class="fas fa-chart-line"></i>
+        <span>Ventes</span>
+    </a>
+    <a href="{% url 'administration:personnel_list' %}" class="admin-quick-action" title="Livreurs">
+        <i class="fas fa-motorcycle"></i>
+        <span>Livreurs</span>
+    </a>
+    {% endif %}
+    <a href="{% url 'administration:notification_list' %}" class="admin-quick-action" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span>Notifications</span>
+    </a>
+</div>
+
+<!-- Stats principales (cliquables) -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card blue">
+        <a href="{% url 'administration:order_list' %}" aria-label="Voir les commandes"></a>
+        <div class="admin-stat-icon"><i class="fas fa-shopping-cart"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ total_orders }}</h3>
+            <p>Commandes totales</p>
+        </div>
+    </div>
+    <div class="admin-stat-card green">
+        {% if back_office_is_admin %}
+        <a href="{% url 'administration:sales_dashboard' %}" aria-label="Voir les ventes"></a>
+        {% endif %}
+        <div class="admin-stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ total_revenue|intcomma }} F</h3>
+            <p>Chiffre d'affaires</p>
+        </div>
+    </div>
+    <div class="admin-stat-card orange">
+        {% if back_office_is_admin %}
+        <a href="{% url 'administration:product_list' %}" aria-label="Voir les produits"></a>
+        {% endif %}
+        <div class="admin-stat-icon"><i class="fas fa-box-open"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ total_products }}</h3>
+            <p>Produits</p>
+        </div>
+    </div>
+    <div class="admin-stat-card purple">
+        {% if back_office_is_admin %}
+        <a href="{% url 'administration:user_list' %}" aria-label="Voir les clients"></a>
+        {% endif %}
+        <div class="admin-stat-icon"><i class="fas fa-users"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ total_users }}</h3>
+            <p>Clients</p>
+        </div>
+    </div>
+    <div class="admin-stat-card warning">
+        {% if back_office_is_admin %}
+        <a href="{% url 'administration:personnel_list' %}" aria-label="Voir les livreurs"></a>
+        {% endif %}
+        <div class="admin-stat-icon"><i class="fas fa-motorcycle"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ total_livreurs }}</h3>
+            <p>Livreurs</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats commandes (toutes cliquables vers la liste des commandes) -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card warning">
+        <a href="{% url 'administration:order_list' %}?status=pending" aria-label="Commandes en attente"></a>
+        <div class="admin-stat-icon"><i class="fas fa-clock"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ pending_orders }}</h3>
+            <p>En attente</p>
+        </div>
+    </div>
+    <div class="admin-stat-card blue">
+        <a href="{% url 'administration:order_list' %}?status=shipping" aria-label="En livraison"></a>
+        <div class="admin-stat-icon"><i class="fas fa-truck"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ shipping_orders }}</h3>
+            <p>En livraison</p>
+        </div>
+    </div>
+    <div class="admin-stat-card green">
+        <a href="{% url 'administration:order_list' %}?status=delivered" aria-label="Livrées"></a>
+        <div class="admin-stat-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ delivered_orders }}</h3>
+            <p>Livrées</p>
+        </div>
+    </div>
+    <div class="admin-stat-card red">
+        <a href="{% url 'administration:order_list' %}?status=cancelled" aria-label="Annulées"></a>
+        <div class="admin-stat-icon"><i class="fas fa-times-circle"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ cancelled_orders }}</h3>
+            <p>Annulées</p>
+        </div>
+    </div>
+</div>
+
+<div class="admin-detail-grid">
+    <!-- Dernières commandes -->
+    <div class="admin-card admin-detail-full">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-list"></i> Dernières commandes</h3>
+            <a href="{% url 'administration:order_list' %}" class="admin-btn admin-btn-sm admin-btn-outline">
+                Voir tout <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'administration:order_detail' order.pk %}" class="admin-table-link">
+                                {{ order.order_number }}
+                            </a>
+                        </td>
+                        <td>{{ order.full_name }}</td>
+                        <td>{{ order.created|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span class="admin-badge admin-badge-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td><strong>{{ order.total|intcomma }} F</strong></td>
+                        <td>
+                            <a href="{% url 'administration:order_detail' order.pk %}" class="admin-btn admin-btn-sm admin-btn-outline">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--gray-400);">Aucune commande</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="admin-detail-grid">
+    <!-- Ventes mensuelles -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-chart-bar"></i> Ventes récentes</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="admin-detail-list">
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Semaine</span>
+                    <span class="admin-detail-value" style="color:var(--success); font-weight:700;">{{ weekly_revenue|intcomma }} F</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Mois (30j)</span>
+                    <span class="admin-detail-value" style="color:var(--secondary); font-weight:700;">{{ monthly_revenue|intcomma }} F</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Commandes ce mois</span>
+                    <span class="admin-detail-value">{{ monthly_orders }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-footer">
+            <a href="{% url 'administration:sales_dashboard' %}" style="font-size:0.82rem; font-weight:600; color:var(--primary);">
+                Voir les ventes <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Produits stock faible -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Stock faible</h3>
+        </div>
+        <div class="admin-card-body">
+            {% for product in low_stock_products %}
+            <div class="admin-low-stock-item">
+                <span class="admin-low-stock-name">{{ product.name|truncatechars:30 }}</span>
+                <span class="admin-low-stock-qty">{{ product.stock }} restant{{ product.stock|pluralize:"s" }}</span>
+            </div>
+            {% empty %}
+            <p style="text-align:center; color:var(--gray-400); font-size:0.88rem; padding:20px 0;">
+                <i class="fas fa-check-circle" style="color:var(--success);"></i> Tous les stocks sont suffisants
+            </p>
+            {% endfor %}
+        </div>
+        <div class="admin-card-footer">
+            <a href="{% url 'administration:product_list' %}?status=low_stock" style="font-size:0.82rem; font-weight:600; color:var(--primary);">
+                Gérer les stocks <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

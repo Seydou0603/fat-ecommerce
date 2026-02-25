@@ -1,0 +1,235 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Fiche client — {{ user_obj.username }}{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Fiche client{% endblock %}
+{% block page_subtitle %}{{ user_obj.get_full_name|default:user_obj.username }}{% endblock %}
+
+{% block content %}
+<div class="admin-section-header" style="margin-bottom: 20px;">
+    <a href="{% url 'administration:user_list' %}" class="admin-back-link" style="margin-bottom: 0;">
+        <i class="fas fa-arrow-left"></i> Retour à la liste
+    </a>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:user_edit' user_obj.pk %}" class="admin-btn admin-btn-primary">
+            <i class="fas fa-edit"></i> Modifier les informations du client
+        </a>
+    </div>
+</div>
+
+<div class="admin-detail-grid">
+    <!-- Infos personnelles -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-user"></i> Informations personnelles</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="admin-detail-list">
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Nom d'utilisateur</span>
+                    <span class="admin-detail-value">{{ user_obj.username }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Nom complet</span>
+                    <span class="admin-detail-value">{{ user_obj.get_full_name|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Email</span>
+                    <span class="admin-detail-value">{{ user_obj.email|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Téléphone</span>
+                    <span class="admin-detail-value">{{ user_obj.profile.phone|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Rôle</span>
+                    <span class="admin-detail-value">
+                        {% if user_obj.is_superuser %}
+                        <span class="admin-badge admin-badge-admin">Superadmin</span>
+                        {% elif user_obj.is_staff %}
+                        <span class="admin-badge admin-badge-admin">Staff</span>
+                        {% elif user_obj.profile.role == 'livreur' %}
+                        <span class="admin-badge admin-badge-livreur">Livreur</span>
+                        {% else %}
+                        <span class="admin-badge admin-badge-client">Client</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Statut</span>
+                    <span class="admin-detail-value">
+                        {% if user_obj.is_active %}
+                        <span class="admin-badge admin-badge-active">Actif</span>
+                        {% else %}
+                        <span class="admin-badge admin-badge-blocked">Bloqué</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Inscrit le</span>
+                    <span class="admin-detail-value">{{ user_obj.date_joined|date:"d/m/Y à H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adresse & Stats -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-map-marker-alt"></i> Adresse & Statistiques</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="admin-detail-list">
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Adresse</span>
+                    <span class="admin-detail-value">{{ user_obj.profile.address|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Quartier</span>
+                    <span class="admin-detail-value">{{ user_obj.profile.quartier|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Commune</span>
+                    <span class="admin-detail-value">{{ user_obj.profile.commune|default:"-" }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Ville</span>
+                    <span class="admin-detail-value">{{ user_obj.profile.city|default:"-" }}</span>
+                </div>
+            </div>
+
+            <hr style="margin: 18px 0; border-color: var(--gray-100);">
+
+            <div class="admin-detail-list">
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Nombre de commandes</span>
+                    <span class="admin-detail-value" style="font-weight:700;">{{ total_orders }}</span>
+                </div>
+                <div class="admin-detail-item">
+                    <span class="admin-detail-label">Total dépensé</span>
+                    <span class="admin-detail-value" style="font-weight:700; color:var(--success);">{{ total_spent|intcomma }} FCFA</span>
+                </div>
+            </div>
+        </div>
+        <div class="admin-card-footer">
+            <form method="POST" action="{% url 'administration:user_toggle' user_obj.pk %}" style="display:inline;">
+                {% csrf_token %}
+                {% if user_obj.is_active %}
+                <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger" onclick="return confirm('Bloquer ce compte ?');">
+                    <i class="fas fa-ban"></i> Bloquer le compte
+                </button>
+                {% else %}
+                <button type="submit" class="admin-btn admin-btn-sm admin-btn-success">
+                    <i class="fas fa-check"></i> Activer le compte
+                </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Commandes du client -->
+{% if orders %}
+<div class="admin-card" style="margin-top:20px;">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-shopping-cart"></i> Commandes de {{ user_obj.first_name|default:user_obj.username }}</h3>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>N° Commande</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><a href="{% url 'administration:order_detail' order.pk %}" class="admin-table-link">{{ order.order_number }}</a></td>
+                    <td>{{ order.created|date:"d/m/Y" }}</td>
+                    <td><span class="admin-badge admin-badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td><strong>{{ order.total|intcomma }} F</strong></td>
+                    <td>
+                        <a href="{% url 'administration:order_detail' order.pk %}" class="admin-btn admin-btn-sm admin-btn-outline">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="admin-card-footer">
+        <a href="{% url 'administration:order_list' %}?user_id={{ user_obj.pk }}" class="admin-btn admin-btn-sm admin-btn-outline">
+            Voir toutes les commandes de ce client <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="admin-card" style="margin-top: 20px;">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-shopping-cart"></i> Commandes</h3>
+    </div>
+    <div class="admin-card-body">
+        <p style="text-align: center; color: var(--gray-500); margin: 0;">Aucune commande pour ce client.</p>
+    </div>
+    <div class="admin-card-footer">
+        <a href="{% url 'administration:order_list' %}?user_id={{ user_obj.pk }}" class="admin-btn admin-btn-sm admin-btn-outline">
+            Voir la liste des commandes <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Favoris du client -->
+{% if favorites %}
+<div class="admin-card" style="margin-top: 20px;">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-heart"></i> Favoris ({{ favorites|length }} produit{{ favorites|length|pluralize }})</h3>
+    </div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Catégorie</th>
+                    <th>Prix</th>
+                    <th>Ajouté le</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fav in favorites %}
+                <tr>
+                    <td>
+                        <a href="{% url 'administration:product_edit' fav.product.pk %}" class="admin-table-link">{{ fav.product.name }}</a>
+                    </td>
+                    <td>{{ fav.product.category.name|default:"-" }}</td>
+                    <td><strong>{{ fav.product.price|intcomma }} F</strong></td>
+                    <td>{{ fav.created|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'administration:product_edit' fav.product.pk %}" class="admin-btn admin-btn-sm admin-btn-outline" title="Voir le produit">
+                            <i class="fas fa-box-open"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="admin-card" style="margin-top: 20px;">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-heart"></i> Favoris</h3>
+    </div>
+    <div class="admin-card-body">
+        <p style="text-align: center; color: var(--gray-500); margin: 0;">Ce client n'a aucun produit en favori.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

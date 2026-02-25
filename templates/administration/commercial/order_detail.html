@@ -1,0 +1,111 @@
+{% extends 'administration/base_commercial.html' %}
+{% load humanize %}
+{% block title %}Commande {{ order.order_number }}{% endblock %}
+{% block nav_commercial_orders %}active{% endblock %}
+{% block page_title %}Commande {{ order.order_number }}{% endblock %}
+{% block page_subtitle %}Traiter la commande — client : {{ order.full_name }}{% endblock %}
+
+{% block content %}
+<a href="{% if use_commercial_space %}{% url 'commercial:order_list' %}{% else %}{% url 'administration:commercial_order_list' %}{% endif %}" class="admin-back-link"><i class="fas fa-arrow-left"></i> Retour aux commandes</a>
+
+<div class="admin-card" style="margin-bottom:20px; border-left:4px solid #2563eb;">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-handshake"></i> Traitement commercial</h3>
+    </div>
+    <div class="admin-card-body">
+        {% if order.status == 'pending' %}
+        <p style="color:var(--gray-600); margin-bottom:16px;">Analyser la commande (disponibilité). Choisir le magasinier, cocher facture/bon, puis envoyer au magasin — ou annuler avec un motif.</p>
+        <div class="admin-order-actions-row" style="display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start;">
+            <form method="POST" action="{% if use_commercial_space %}{% url 'commercial:order_send_magasinier' order.pk %}{% else %}{% url 'administration:commercial_order_send_magasinier' order.pk %}{% endif %}" style="flex:1; min-width:280px;">
+                {% csrf_token %}
+                <div class="admin-form-group" style="margin-bottom:12px;">
+                    <label style="font-size:0.82rem; font-weight:600;">Assigner au magasinier</label>
+                    {{ commercial_validate_form.assigned_magasinier }}
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label class="admin-form-check-group" style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
+                        {{ commercial_validate_form.facture_ok }}
+                        <span>Facture OK</span>
+                    </label>
+                    <label class="admin-form-check-group" style="display:inline-flex; align-items:center; gap:8px;">
+                        {{ commercial_validate_form.bon_ok }}
+                        <span>Bon OK</span>
+                    </label>
+                </div>
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-paper-plane"></i> Envoyer au magasinier</button>
+            </form>
+            <form method="POST" action="{% if use_commercial_space %}{% url 'commercial:order_cancel' order.pk %}{% else %}{% url 'administration:order_cancel_commercial' order.pk %}{% endif %}" style="flex:1; min-width:240px;" onsubmit="return confirm('Annuler cette commande ?');">
+                {% csrf_token %}
+                {{ commercial_cancel_form.cancel_reason }}
+                <button type="submit" class="admin-btn admin-btn-sm" style="background:var(--danger); color:white; margin-top:8px;"><i class="fas fa-times"></i> Annuler la commande</button>
+            </form>
+        </div>
+        {% else %}
+        <p style="color:var(--gray-600); margin-bottom:16px;">Cette commande a déjà été traitée. Résumé des actions (lecture seule).</p>
+        <div class="admin-detail-list" style="max-width:560px;">
+            {% if order.status == 'cancelled' %}
+                <div class="admin-detail-item"><span class="admin-detail-label">Action</span><span class="admin-detail-value"><span class="status-badge status-cancelled">Annulée</span></span></div>
+                {% if order.cancel_reason %}
+                <div class="admin-detail-item"><span class="admin-detail-label">Motif d'annulation</span><span class="admin-detail-value">{{ order.cancel_reason }}</span></div>
+                {% endif %}
+            {% else %}
+                <div class="admin-detail-item"><span class="admin-detail-label">Facture OK</span><span class="admin-detail-value">{% if order.facture_ok %}<i class="fas fa-check-circle" style="color:var(--success);"></i> Oui{% else %}<i class="fas fa-minus-circle" style="color:var(--gray-400);"></i> Non{% endif %}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Bon OK</span><span class="admin-detail-value">{% if order.bon_ok %}<i class="fas fa-check-circle" style="color:var(--success);"></i> Oui{% else %}<i class="fas fa-minus-circle" style="color:var(--gray-400);"></i> Non{% endif %}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Envoyée au magasin le</span><span class="admin-detail-value">{% if order.commercial_validated_at %}{{ order.commercial_validated_at|date:"d/m/Y H:i" }}{% else %}—{% endif %}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Magasinier assigné</span><span class="admin-detail-value">{% if order.assigned_magasinier %}{{ order.assigned_magasinier.get_full_name|default:order.assigned_magasinier.username }}{% else %}—{% endif %}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Statut</span><span class="admin-detail-value"><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></span></div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="admin-detail-grid">
+    <div class="admin-card">
+        <div class="admin-card-header"><h3><i class="fas fa-user"></i> Client</h3></div>
+        <div class="admin-card-body">
+            <div class="admin-detail-list">
+                <div class="admin-detail-item"><span class="admin-detail-label">Nom</span><span class="admin-detail-value">{{ order.full_name }}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Téléphone</span><span class="admin-detail-value"><a href="tel:{{ order.phone }}" style="color:var(--admin-primary);">{{ order.phone }}</a></span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Email</span><span class="admin-detail-value">{{ order.email }}</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="admin-card">
+        <div class="admin-card-header"><h3><i class="fas fa-map-marker-alt"></i> Adresse</h3></div>
+        <div class="admin-card-body">
+            <div class="admin-detail-list">
+                <div class="admin-detail-item"><span class="admin-detail-label">Adresse</span><span class="admin-detail-value">{{ order.address }}</span></div>
+                <div class="admin-detail-item"><span class="admin-detail-label">Quartier / Commune / Ville</span><span class="admin-detail-value">{{ order.quartier }}, {{ order.commune }}, {{ order.city }}</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card admin-detail-full" style="margin-top:20px;">
+    <div class="admin-card-header"><h3><i class="fas fa-box"></i> Articles</h3></div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Produit</th><th>Prix</th><th>Qté</th><th style="text-align:right;">Sous-total</th></tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td><strong>{{ item.product.name }}</strong></td>
+                    <td>{{ item.price|intcomma }} F</td>
+                    <td>{{ item.quantity }}</td>
+                    <td style="text-align:right;">{{ item.get_cost|intcomma }} F</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" style="text-align:right; font-weight:700;">TOTAL</td>
+                    <td style="text-align:right; font-weight:700; color:var(--admin-primary);">{{ order.total|intcomma }} FCFA</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

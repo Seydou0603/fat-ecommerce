@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact - {{ site_settings.site_name|default:"FAT" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Scoped under .contact-page to override global .contact-info-card (display:flex in style.css) */
+.contact-page {
+    padding: 40px 0 60px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.contact-page .contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px;
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+    min-width: 0;
+}
+.contact-page .contact-layout > * { min-width: 0; max-width: 100%; }
+.contact-page .contact-info-card {
+    display: block;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-100);
+    box-sizing: border-box;
+    width: 100%;
+}
+.contact-page .contact-info-card h2 { font-size: 1.35rem; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+.contact-page .contact-info-card .lead { color: var(--gray-600); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.5; }
+.contact-page .contact-item { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; min-width: 0; }
+.contact-page .contact-item:last-child { margin-bottom: 0; }
+.contact-page .contact-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; flex-shrink: 0; }
+.contact-page .contact-icon.address { background: var(--orange); }
+.contact-page .contact-icon.phone { background: var(--primary); }
+.contact-page .contact-icon.email { background: var(--gray-600); }
+.contact-page .contact-icon.whatsapp { background: #25D366; }
+.contact-page .contact-item h4 { font-size: 0.9rem; font-weight: 600; color: var(--gray-800); margin-bottom: 2px; }
+.contact-page .contact-item p { font-size: 0.88rem; color: var(--gray-500); margin: 0; word-break: break-word; overflow-wrap: break-word; }
+.contact-page .contact-item a { color: var(--gray-700); text-decoration: none; }
+.contact-page .contact-item a:hover { color: var(--primary); }
+.contact-page .contact-form-card {
+    display: block;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-100);
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+}
+.contact-page .contact-form-card h2 { font-size: 1.25rem; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--gray-100); color: var(--gray-800); }
+.contact-page .contact-form-card form { min-width: 0; }
+.contact-page .contact-form-card .form-group { min-width: 0; }
+.contact-page .contact-form-card .form-input,
+.contact-page .contact-form-card input,
+.contact-page .contact-form-card select,
+.contact-page .contact-form-card textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.contact-page .form-group.has-error .form-input { border-color: #dc3545; }
+.contact-page .form-group .errorlist { list-style: none; padding: 0; margin: 4px 0 0; font-size: 0.8rem; color: #dc3545; }
+.contact-page select.form-input { cursor: pointer; appearance: auto; }
+
+/* Tablette : une colonne */
+@media (max-width: 900px) {
+    .contact-page .contact-layout { grid-template-columns: 1fr; gap: 32px; }
+    .contact-page { padding: 32px 0 48px; }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .contact-page .contact-layout { gap: 24px; }
+    .contact-page { padding: 24px 0 40px; }
+    .contact-page .container { padding-left: 16px; padding-right: 16px; }
+    .contact-page .contact-info-card,
+    .contact-page .contact-form-card { padding: 24px 20px; }
+    .contact-page .contact-info-card h2 { font-size: 1.2rem; }
+    .contact-page .contact-form-card h2 { font-size: 1.1rem; margin-bottom: 20px; }
+    .contact-page .contact-form-card .form-row {
+        display: block;
+        grid-template-columns: none;
+    }
+    .contact-page .contact-form-card .form-row .form-group { margin-bottom: 18px; }
+}
+
+/* Petit mobile */
+@media (max-width: 480px) {
+    .contact-page { padding: 20px 0 32px; }
+    .contact-page .container { padding-left: 12px; padding-right: 12px; }
+    .contact-page .contact-info-card,
+    .contact-page .contact-form-card { padding: 20px 16px; }
+    .contact-page .contact-item { gap: 12px; margin-bottom: 18px; }
+    .contact-page .contact-icon { width: 42px; height: 42px; font-size: 1rem; }
+    .contact-page .contact-info-card h2 { font-size: 1.1rem; }
+    .contact-page .contact-info-card .lead { font-size: 0.85rem; margin-bottom: 20px; }
+    .contact-page .contact-form-card h2 { font-size: 1rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Contactez-nous</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Contact</span>
+        </div>
+    </div>
+</div>
+
+<section class="section contact-page">
+    <div class="container">
+        <div class="contact-layout">
+
+            <!-- Infos de contact -->
+            <div class="contact-info-card">
+                <h2>Nos coordonnées</h2>
+                <p class="lead">Une question, une commande spéciale ou un devis ? Écrivez-nous ou appelez-nous.</p>
+
+                <div class="contact-item">
+                    <div class="contact-icon address"><i class="fas fa-map-marker-alt"></i></div>
+                    <div>
+                        <h4>Adresse</h4>
+                        <p>{{ site_settings.address|default:"Bamako, Mali" }}</p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon phone"><i class="fas fa-phone-alt"></i></div>
+                    <div>
+                        <h4>Téléphone</h4>
+                        {% if site_settings.phone %}
+                        <p><a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a></p>
+                        {% else %}
+                        <p>+223 XX XX XX XX</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon email"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h4>Email</h4>
+                        {% if site_settings.email %}
+                        <p><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></p>
+                        {% else %}
+                        <p>contact@fat-store.com</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if site_settings.get_whatsapp_link %}
+                <div class="contact-item">
+                    <div class="contact-icon whatsapp"><i class="fab fa-whatsapp"></i></div>
+                    <div>
+                        <h4>WhatsApp</h4>
+                        <p><a href="{{ site_settings.get_whatsapp_link }}" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a></p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Formulaire -->
+            <div class="contact-form-card">
+                <h2><i class="fas fa-paper-plane" style="margin-right:8px;color:var(--primary);"></i>Envoyez-nous un message</h2>
+
+                <form method="post" action="{% url 'core:contact' %}" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="form-group">
+                        <ul class="errorlist">{{ form.non_field_errors }}</ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group {% if form.name.errors %}has-error{% endif %}">
+                        <label for="id_name">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<ul class="errorlist">{{ form.name.errors }}</ul>{% endif %}
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+                            <label for="id_email">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<ul class="errorlist">{{ form.email.errors }}</ul>{% endif %}
+                        </div>
+                        <div class="form-group {% if form.phone.errors %}has-error{% endif %}">
+                            <label for="id_phone">{{ form.phone.label }}</label>
+                            <div class="phone-input-group">
+                                <span class="phone-prefix">+223</span>
+                                {{ form.phone }}
+                            </div>
+                            {% if form.phone.errors %}<ul class="errorlist">{{ form.phone.errors }}</ul>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-group {% if form.subject.errors %}has-error{% endif %}">
+                        <label for="id_subject">{{ form.subject.label }}</label>
+                        {{ form.subject }}
+                        {% if form.subject.errors %}<ul class="errorlist">{{ form.subject.errors }}</ul>{% endif %}
+                    </div>
+
+                    <div class="form-group {% if form.message.errors %}has-error{% endif %}">
+                        <label for="id_message">{{ form.message.label }}</label>
+                        {{ form.message }}
+                        {% if form.message.errors %}<ul class="errorlist">{{ form.message.errors }}</ul>{% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                        <i class="fas fa-paper-plane"></i> Envoyer le message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

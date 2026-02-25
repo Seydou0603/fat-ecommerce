@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Suivre ma commande - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">Suivre ma commande</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Suivi commande</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div style="max-width: 500px; margin: 0 auto;">
+            <div class="checkout-form-section" data-aos="fade-up">
+                <h2><i class="fas fa-search"></i> Rechercher votre commande</h2>
+                <p style="color: var(--gray-500); font-size: 0.9rem; margin-bottom: 20px;">
+                    Entrez votre numéro de commande et le numéro de téléphone utilisé lors de la commande.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Numéro de commande</label>
+                        <input type="text" name="order_number" class="form-input" placeholder="FAT-XXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-phone-alt"></i> Téléphone</label>
+                        <div class="phone-input-group">
+                            <span class="phone-prefix">+223</span>
+                            <input type="tel" name="phone" class="form-input" placeholder="XX XX XX XX" required inputmode="tel">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </form>
+            </div>
+
+            {% if order %}
+            <div class="checkout-form-section" style="margin-top: 24px;" data-aos="fade-up">
+                <h2><i class="fas fa-box"></i> Commande {{ order.order_number }}</h2>
+                <div style="margin-bottom: 16px;">
+                    <span class="status-badge status-{{ order.status }}" style="font-size: 0.85rem;">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--gray-600);">
+                    <strong>Date :</strong> {{ order.created|date:"d/m/Y à H:i" }}<br>
+                    <strong>Client :</strong> {{ order.full_name }}<br>
+                    <strong>Téléphone :</strong> {{ order.phone }}<br>
+                    <strong>Livraison :</strong> {{ order.full_address }}<br>
+                </p>
+                <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 16px 0;">
+                {% for item in order.items.all %}
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem;">
+                    <span>{{ item.quantity }}x {{ item.product.name }}</span>
+                    <span style="font-weight: 600;">{{ item.get_cost|intcomma }} FCFA</span>
+                </div>
+                {% endfor %}
+                <hr style="border: none; border-top: 2px solid var(--gray-200); margin: 12px 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; color: var(--blue);">
+                    <span>Total</span>
+                    <span>{{ order.total|intcomma }} FCFA</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

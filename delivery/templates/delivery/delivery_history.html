@@ -1,0 +1,81 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Historique des livraisons - Espace Livreur{% endblock %}
+
+{% block page_title %}Historique des livraisons{% endblock %}
+
+{% block content %}
+
+<!-- Filtres -->
+<div class="delivery-filters">
+    <a href="{% url 'delivery:delivery_history' %}" class="filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tout
+    </a>
+    <a href="{% url 'delivery:delivery_history' %}?status=delivered" class="filter-btn {% if status_filter == 'delivered' %}active{% endif %}">
+        <i class="fas fa-check-circle"></i> Livrées
+    </a>
+    <a href="{% url 'delivery:delivery_history' %}?status=cancelled" class="filter-btn {% if status_filter == 'cancelled' %}active{% endif %}">
+        <i class="fas fa-times-circle"></i> Annulées
+    </a>
+</div>
+
+{% if orders %}
+<div class="delivery-table-wrapper">
+    <table class="delivery-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Adresse</th>
+                <th>Total</th>
+                <th>Date commande</th>
+                <th>Date / Motif</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr{% if order.status == 'cancelled' %} style="background:#FFF5F5;"{% endif %}>
+                <td>
+                    <a href="{% url 'delivery:order_detail' order.order_number %}" class="order-link">
+                        {{ order.order_number }}
+                    </a>
+                </td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.commune }}, {{ order.quartier }}</td>
+                <td class="text-bold">{{ order.total|intcomma }} FCFA</td>
+                <td>{{ order.created|date:"d/m/Y" }}</td>
+                <td>
+                    {% if order.status == 'delivered' and order.delivered_at %}
+                        <span style="color:#065F46;"><i class="fas fa-calendar-check"></i> {{ order.delivered_at|date:"d/m/Y" }}</span>
+                    {% elif order.status == 'cancelled' and order.refusal_reason %}
+                        <span style="color:#991B1B;font-size:0.82rem;">
+                            <i class="fas fa-info-circle"></i> {{ order.get_refusal_reason_display }}
+                        </span>
+                        {% if order.refusal_note %}
+                        <br><span style="color:#9E9E9E;font-size:0.75rem;">{{ order.refusal_note|truncatewords:8 }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:#9E9E9E;">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="delivery-empty">
+    <i class="fas fa-history"></i>
+    <h3>Aucun historique</h3>
+    <p>Vous n'avez pas encore de livraisons terminées.</p>
+</div>
+{% endif %}
+
+{% endblock %}

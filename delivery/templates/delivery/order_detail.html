@@ -1,0 +1,293 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Commande {{ order.order_number }} - Espace Livreur{% endblock %}
+
+{% block page_title %}Détail de la commande{% endblock %}
+
+{% block content %}
+
+<div class="order-detail-container">
+    <!-- Back button -->
+    <a href="{% url 'delivery:assigned_orders' %}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Retour aux commandes
+    </a>
+
+    <!-- Order Header -->
+    <div class="order-detail-header">
+        <div>
+            <h2>{{ order.order_number }}</h2>
+            <span class="order-date">Commandée le {{ order.created|date:"d/m/Y à H:i" }}</span>
+        </div>
+        <span class="status-badge status-{{ order.status }} status-large">
+            {{ order.get_status_display }}
+        </span>
+    </div>
+
+    <div class="order-detail-grid">
+        <!-- Client Info -->
+        <div class="detail-card">
+            <h3><i class="fas fa-user"></i> Informations client</h3>
+            <div class="detail-list">
+                <div class="detail-item">
+                    <span class="detail-label">Nom complet</span>
+                    <span class="detail-value">{{ order.full_name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Téléphone</span>
+                    <span class="detail-value">
+                        <a href="tel:{{ order.phone }}" class="phone-link">
+                            <i class="fas fa-phone"></i> {{ order.phone }}
+                        </a>
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value">{{ order.email }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address -->
+        <div class="detail-card">
+            <h3><i class="fas fa-map-marker-alt"></i> Adresse de livraison</h3>
+            <div class="detail-list">
+                <div class="detail-item">
+                    <span class="detail-label">Adresse</span>
+                    <span class="detail-value">{{ order.address }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Quartier</span>
+                    <span class="detail-value">{{ order.quartier }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Commune</span>
+                    <span class="detail-value">{{ order.commune }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Ville</span>
+                    <span class="detail-value">{{ order.city }}</span>
+                </div>
+                {% if order.additional_info %}
+                <div class="detail-item">
+                    <span class="detail-label">Info complémentaires</span>
+                    <span class="detail-value">{{ order.additional_info }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Articles -->
+        <div class="detail-card detail-card-full">
+            <h3><i class="fas fa-shopping-bag"></i> Articles commandés</h3>
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.price|intcomma }} FCFA</td>
+                        <td class="text-bold">{{ item.get_cost|intcomma }} FCFA</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right text-bold">Total</td>
+                        <td class="text-bold order-total-large">{{ order.total|intcomma }} FCFA</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="order-detail-actions">
+        {% if not order.delivery_person and order.status == 'pending' or not order.delivery_person and order.status == 'accepted' %}
+        <!-- Commande disponible, pas encore prise -->
+        <form method="post" action="{% url 'delivery:take_order' order.order_number %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('Prendre en charge cette commande ?');">
+                <i class="fas fa-hand-paper"></i> Prendre cette commande
+            </button>
+        </form>
+        {% elif order.delivery_person == request.user and not order.delivery_accepted %}
+        <!-- Assignée par admin, pas encore acceptée -->
+        <form method="post" action="{% url 'delivery:accept_delivery' order.order_number %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-check"></i> Accepter cette livraison
+            </button>
+        </form>
+        {% elif order.delivery_person == request.user and order.status == 'shipping' %}
+        <!-- En cours de livraison : confirmer OU annuler -->
+        <form method="post" action="{% url 'delivery:confirm_delivery' order.order_number %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Confirmer que cette commande a été livrée ?');">
+                <i class="fas fa-check-double"></i> Confirmer la livraison - Livrée
+            </button>
+        </form>
+        {% elif order.status == 'delivered' %}
+        <div class="delivery-completed-badge">
+            <i class="fas fa-check-circle"></i> Livraison effectuée le {{ order.delivered_at|date:"d/m/Y à H:i" }}
+        </div>
+        {% elif order.status == 'cancelled' %}
+        <div style="width:100%;">
+            <div class="delivery-completed-badge" style="background:#FEE2E2;color:#991B1B;width:100%;margin-bottom:10px;">
+                <i class="fas fa-times-circle"></i> Commande annulée
+            </div>
+            {% if order.refusal_reason %}
+            <div style="background:#FFF3E0;border:1px solid #FFE0B2;border-radius:10px;padding:14px 18px;font-size:0.88rem;color:#E65100;">
+                <strong><i class="fas fa-info-circle"></i> Motif :</strong> {{ order.get_refusal_reason_display }}
+                {% if order.refusal_note %}
+                <br><strong>Détails :</strong> {{ order.refusal_note }}
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if order.delivery_person == request.user and order.status not in 'delivered,cancelled' %}
+        <!-- Bouton annuler (client refuse) -->
+        <button type="button" class="btn btn-danger btn-lg" onclick="document.getElementById('cancel-modal').style.display='flex';">
+            <i class="fas fa-ban"></i> Client refuse / Annuler
+        </button>
+        {% endif %}
+
+        <a href="tel:{{ order.phone }}" class="btn btn-outline-delivery btn-lg">
+            <i class="fas fa-phone"></i> Appeler le client
+        </a>
+    </div>
+
+    {% if order.delivery_person == request.user and order.status not in 'delivered,cancelled' %}
+    <!-- Modal d'annulation -->
+    <div id="cancel-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+        <div style="background:white;border-radius:16px;padding:30px;max-width:520px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.15);max-height:90vh;overflow-y:auto;">
+            <h3 style="color:#1F2937;margin-bottom:8px;font-size:1.15rem;">
+                <i class="fas fa-exclamation-triangle" style="color:#EF4444;"></i> Refuser / Annuler la commande
+            </h3>
+            <p style="color:#6B7280;font-size:0.88rem;margin-bottom:20px;">
+                Sélectionnez le motif du refus. Le statut passera à <strong>"Refusée par le client"</strong>.
+            </p>
+            <form method="post" action="{% url 'delivery:cancel_order' order.order_number %}" id="cancel-form">
+                {% csrf_token %}
+
+                <!-- Motif obligatoire -->
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:0.85rem;font-weight:600;color:#374151;margin-bottom:8px;">
+                        <i class="fas fa-list" style="color:#E8771A;"></i> Motif du refus <span style="color:#EF4444;">*</span>
+                    </label>
+                    <div style="display:flex;flex-direction:column;gap:8px;" id="reason-options">
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="client_absent" style="accent-color:#E8771A;width:18px;height:18px;" required>
+                            <i class="fas fa-user-slash" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Client absent / injoignable
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="client_refuse" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-hand-paper" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Client refuse le produit
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="produit_endommage" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-box-open" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Produit endommagé
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="produit_incorrect" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-exchange-alt" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Produit ne correspond pas à la commande
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="adresse_introuvable" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-map-marker-alt" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Adresse introuvable
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="client_annule" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-times-circle" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Client a annulé la commande
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="prix_conteste" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-money-bill-wave" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Client conteste le prix
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="delai_depasse" style="accent-color:#E8771A;width:18px;height:18px;">
+                            <i class="fas fa-clock" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Délai de livraison dépassé
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.85rem;color:#374151;" class="reason-option">
+                            <input type="radio" name="refusal_reason" value="autre" style="accent-color:#E8771A;width:18px;height:18px;" id="reason-autre">
+                            <i class="fas fa-pen" style="color:#9CA3AF;width:18px;text-align:center;"></i>
+                            Autre motif
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Détails supplémentaires -->
+                <div style="margin-bottom:16px;" id="note-section">
+                    <label style="display:block;font-size:0.85rem;font-weight:600;color:#374151;margin-bottom:6px;">
+                        <i class="fas fa-comment" style="color:#E8771A;"></i> Détails supplémentaires
+                        <span id="note-required" style="color:#EF4444;display:none;">*</span>
+                    </label>
+                    <textarea name="refusal_note" id="refusal-note" rows="2" placeholder="Précisez si nécessaire..." style="width:100%;padding:12px;border:2px solid #E5E7EB;border-radius:8px;font-family:'Poppins',sans-serif;font-size:0.88rem;resize:vertical;box-sizing:border-box;"></textarea>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" class="btn" style="background:#F3F4F6;color:#374151;border:none;" onclick="document.getElementById('cancel-modal').style.display='none';">
+                        Retour
+                    </button>
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir refuser cette commande ?');">
+                        <i class="fas fa-ban"></i> Confirmer le refus
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .reason-option:has(input:checked) {
+            border-color: #E8771A !important;
+            background: #FFF7ED;
+        }
+        .reason-option:has(input:checked) i {
+            color: #E8771A !important;
+        }
+        .reason-option:hover {
+            border-color: #F5A623 !important;
+            background: #FFFBF5;
+        }
+    </style>
+    <script>
+        // Afficher/cacher le champ détails quand "Autre" est sélectionné
+        document.querySelectorAll('input[name="refusal_reason"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                var noteRequired = document.getElementById('note-required');
+                var noteField = document.getElementById('refusal-note');
+                if (this.value === 'autre') {
+                    noteRequired.style.display = 'inline';
+                    noteField.setAttribute('required', 'required');
+                    noteField.placeholder = 'Précisez le motif du refus (obligatoire)...';
+                    noteField.focus();
+                } else {
+                    noteRequired.style.display = 'none';
+                    noteField.removeAttribute('required');
+                    noteField.placeholder = 'Précisez si nécessaire...';
+                }
+            });
+        });
+    </script>
+    {% endif %}
+</div>
+
+{% endblock %}

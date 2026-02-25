@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+{% if current_category %}{{ current_category.name }} - {% endif %}Boutique - FAT
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{% if current_category %}{{ current_category.name }}{% elif query %}Recherche : "{{ query }}"{% else %}Notre Boutique{% endif %}</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            {% if current_category %}
+            <a href="{% url 'products:product_list' %}">Boutique</a>
+            <span>/</span>
+            <span>{{ current_category.name }}</span>
+            {% else %}
+            <span>Boutique</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="shop-layout">
+            <!-- Sidebar -->
+            <aside class="shop-sidebar">
+                <!-- Search -->
+                <div class="sidebar-widget">
+                    <h3><i class="fas fa-search"></i> Rechercher</h3>
+                    <form method="get" action="{% url 'products:product_list' %}">
+                        <div class="search-box">
+                            <input type="text" name="q" placeholder="Rechercher un produit..." value="{{ query }}">
+                            <button type="submit"><i class="fas fa-search"></i></button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Categories -->
+                <div class="sidebar-widget">
+                    <h3><i class="fas fa-tags"></i> Catégories</h3>
+                    <ul>
+                        <li>
+                            <a href="{% url 'products:product_list' %}" class="{% if not current_category %}active{% endif %}">
+                                <span>Toutes les catégories</span>
+                            </a>
+                        </li>
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{{ cat.get_absolute_url }}" class="{% if current_category.id == cat.id %}active{% endif %}">
+                                <span>{{ cat.name }}</span>
+                                <span class="count">{{ cat.product_count }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Products -->
+            <div>
+                <div class="shop-toolbar">
+                    <span class="results-count">
+                        <strong>{{ products.paginator.count }}</strong> produit{{ products.paginator.count|pluralize }} trouvé{{ products.paginator.count|pluralize }}
+                    </span>
+                    <form method="get" id="sortForm">
+                        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                        <select name="sort" onchange="document.getElementById('sortForm').submit();">
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Plus récents</option>
+                            <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Prix croissant</option>
+                            <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Prix décroissant</option>
+                            <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Nom (A-Z)</option>
+                        </select>
+                    </form>
+                </div>
+
+                {% if products %}
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|divisibleby:4|yesno:'0,50,100,150' }}">
+                        {% if product.discount_percent > 0 %}
+                        <span class="badge">-{{ product.discount_percent }}%</span>
+                        {% endif %}
+                        <div class="product-image">
+                            {# Bouton favori en haut à droite #}
+                            {% if user.is_authenticated %}
+                            <button type="button"
+                                    class="product-fav-btn {% if product.id in user_favorites %}is-fav{% endif %}"
+                                    data-product-id="{{ product.id }}"
+                                    title="{% if product.id in user_favorites %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+                                <i class="{% if product.id in user_favorites %}fas{% else %}far{% endif %} fa-heart"></i>
+                            </button>
+                            {% else %}
+                            <a href="{% url 'accounts:login' %}" class="product-fav-btn" title="Connectez-vous pour ajouter aux favoris">
+                                <i class="far fa-heart"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{{ product.get_absolute_url }}">
+                                {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                                {% else %}
+                                <div style="width:100%;height:100%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;">
+                                    <i class="fas fa-image" style="font-size:2.5rem;color:var(--gray-300);"></i>
+                                </div>
+                                {% endif %}
+                            </a>
+                            <div class="product-actions">
+                                <button class="action-btn" onclick="addToCart({{ product.id }})" title="Ajouter au panier">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                                <a href="{{ product.get_absolute_url }}" class="action-btn" title="Voir le produit">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category.name }}</span>
+                            <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                            <div class="product-price">
+                                <span class="current">{{ product.price|intcomma }} FCFA</span>
+                                {% if product.old_price %}
+                                <span class="old">{{ product.old_price|intcomma }} FCFA</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="product-card-footer">
+                            <button class="product-quick-add" onclick="addToCart({{ product.id }})">
+                                <i class="fas fa-cart-plus"></i> Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if products.has_other_pages %}
+                <div class="pagination">
+                    {% if products.has_previous %}
+                    <a href="?page={{ products.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    {% endif %}
+
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <span class="current">{{ num }}</span>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                    <a href="?page={{ products.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>Aucun produit trouvé</h3>
+                    <p>{% if query %}Aucun résultat pour "{{ query }}". Essayez d'autres termes.{% else %}Aucun produit dans cette catégorie pour le moment.{% endif %}</p>
+                    <a href="{% url 'products:product_list' %}" class="btn btn-primary">Voir tous les produits</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

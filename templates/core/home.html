@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}FAT - Furniture Accessories Textiles | Accueil{% endblock %}
+
+{% block content %}
+
+<!-- Hero Slider -->
+<section class="hero-slider" id="hero-slider">
+    <div class="hero-slides" id="hero-slides">
+        <!-- Slide 1 -->
+        <div class="hero-slide">
+            <div class="hero-slide-content">
+                <div class="hero-text">
+                    <div class="hero-badge" data-aos="fade-down">
+                        <i class="fas fa-star"></i> Nouvelle Collection 2026
+                    </div>
+                    <h1 data-aos="fade-up">
+                        Transformez votre <span>intérieur</span> avec style
+                    </h1>
+                    <p data-aos="fade-up" data-aos-delay="100">
+                        Découvrez notre collection exclusive de mobilier, accessoires et textiles pour créer l'espace de vos rêves. Qualité premium, design moderne.
+                    </p>
+                    <div class="hero-buttons" data-aos="fade-up" data-aos-delay="200">
+                        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-bag"></i> Découvrir la boutique
+                        </a>
+                        <a href="{% url 'core:about' %}" class="btn btn-outline btn-lg">
+                            En savoir plus
+                        </a>
+                    </div>
+                    <div class="hero-stats" data-aos="fade-up" data-aos-delay="300">
+                        <div class="hero-stat">
+                            <h3>500+</h3>
+                            <p>Produits</p>
+                        </div>
+                        <div class="hero-stat">
+                            <h3>1000+</h3>
+                            <p>Clients satisfaits</p>
+                        </div>
+                        <div class="hero-stat">
+                            <h3>24/7</h3>
+                            <p>Support client</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-product-showcase">
+                        {% if featured_products.0.image %}
+                        <img src="{{ featured_products.0.image.url }}" alt="Produit vedette">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg, var(--primary), var(--primary-dark));display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-couch" style="font-size:5rem;color:rgba(255,255,255,0.3);"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="hero-floating-badge badge-top">
+                        <i class="fas fa-truck"></i>
+                        <span>Livraison rapide</span>
+                    </div>
+                    <div class="hero-floating-badge badge-bottom">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Qualité garantie</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="hero-slide">
+            <div class="hero-slide-content">
+                <div class="hero-text">
+                    <div class="hero-badge">
+                        <i class="fas fa-fire"></i> Offres Spéciales
+                    </div>
+                    <h1>
+                        Des <span>prix imbattables</span> toute l'année
+                    </h1>
+                    <p>
+                        Profitez de nos promotions exceptionnelles sur une large gamme de produits. Livraison gratuite dès 30 000 FCFA d'achats.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-tag"></i> Voir les promotions
+                        </a>
+                        <a href="{% url 'core:contact' %}" class="btn btn-outline btn-lg">
+                            Nous contacter
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-product-showcase">
+                        {% if featured_products.1.image %}
+                        <img src="{{ featured_products.1.image.url }}" alt="Produit vedette">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg, var(--secondary), var(--primary));display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-tags" style="font-size:5rem;color:rgba(255,255,255,0.3);"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="hero-floating-badge badge-top">
+                        <i class="fas fa-percent"></i>
+                        <span>Jusqu'à -50%</span>
+                    </div>
+                    <div class="hero-floating-badge badge-bottom">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Paiement à la livraison</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="hero-slide">
+            <div class="hero-slide-content">
+                <div class="hero-text">
+                    <div class="hero-badge">
+                        <i class="fas fa-heart"></i> Satisfaction Client
+                    </div>
+                    <h1>
+                        Votre <span>satisfaction</span> est notre priorité
+                    </h1>
+                    <p>
+                        Un service client réactif, une livraison fiable et des produits de qualité. Plus de 1000 clients nous font déjà confiance.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-bag"></i> Commander maintenant
+                        </a>
+                        <a href="{% url 'orders:order_track' %}" class="btn btn-outline btn-lg">
+                            <i class="fas fa-map-marker-alt"></i> Suivre ma commande
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-product-showcase">
+                        {% if featured_products.2.image %}
+                        <img src="{{ featured_products.2.image.url }}" alt="Produit vedette">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg, #059669, var(--secondary));display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-handshake" style="font-size:5rem;color:rgba(255,255,255,0.3);"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="hero-floating-badge badge-top">
+                        <i class="fas fa-star"></i>
+                        <span>5 étoiles</span>
+                    </div>
+                    <div class="hero-floating-badge badge-bottom">
+                        <i class="fas fa-headset"></i>
+                        <span>Support 24/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slider Controls -->
+    <button class="hero-arrow prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="hero-arrow next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+    <div class="hero-controls" id="hero-controls">
+        <button class="hero-dot active" onclick="goToSlide(0)"></button>
+        <button class="hero-dot" onclick="goToSlide(1)"></button>
+        <button class="hero-dot" onclick="goToSlide(2)"></button>
+    </div>
+</section>
+
+<!-- Service Badges Strip -->
+<section class="service-strip">
+    <div class="container">
+        <div class="service-strip-inner">
+            <div class="service-badge" data-aos="fade-up">
+                <div class="service-badge-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <div class="service-badge-text">
+                    <h4>Livraison gratuite</h4>
+                    <p>Dès 30 000 FCFA d'achats</p>
+                </div>
+            </div>
+            <div class="service-badge" data-aos="fade-up" data-aos-delay="50">
+                <div class="service-badge-icon">
+                    <i class="fas fa-undo-alt"></i>
+                </div>
+                <div class="service-badge-text">
+                    <h4>Satisfait ou remboursé</h4>
+                    <p>Retour sous 7 jours</p>
+                </div>
+            </div>
+            <div class="service-badge" data-aos="fade-up" data-aos-delay="100">
+                <div class="service-badge-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="service-badge-text">
+                    <h4>Support 24/7</h4>
+                    <p>Assistance permanente</p>
+                </div>
+            </div>
+            <div class="service-badge" data-aos="fade-up" data-aos-delay="150">
+                <div class="service-badge-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="service-badge-text">
+                    <h4>Paiement sécurisé</h4>
+                    <p>100% sécurisé à la livraison</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="section">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Découvrez nos catégories</h2>
+            <p>Explorez notre gamme variée de produits pour votre intérieur</p>
+            <div class="line"></div>
+        </div>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" class="category-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}0">
+                {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                {% else %}
+                <div style="width:100%;height:100%;background:linear-gradient(135deg, var(--secondary), var(--secondary-dark));"></div>
+                {% endif %}
+                <div class="overlay">
+                    <i class="fas {{ category.icon_class|default:'fa-box' }}"></i>
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.product_count }} produit{{ category.product_count|pluralize }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products Section -->
+{% if featured_products %}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header-row" data-aos="fade-up">
+            <h2><i class="fas fa-star" style="color:var(--primary);font-size:1.2rem;margin-right:8px;"></i> Produits en vedette</h2>
+            <a href="{% url 'products:product_list' %}">
+                Voir tout <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="products-scroll-wrapper">
+            <button class="scroll-btn prev" onclick="scrollProducts(this, -1)"><i class="fas fa-chevron-left"></i></button>
+            <div class="products-scroll">
+                {% for product in featured_products %}
+                <div class="product-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                    {% if product.discount_percent > 0 %}
+                    <span class="badge">-{{ product.discount_percent }}%</span>
+                    {% endif %}
+                    <div class="product-image">
+                        {# Bouton favori en haut à droite #}
+                        {% if user.is_authenticated %}
+                        <button type="button"
+                                class="product-fav-btn {% if product.id in user_favorites %}is-fav{% endif %}"
+                                data-product-id="{{ product.id }}"
+                                title="{% if product.id in user_favorites %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+                            <i class="{% if product.id in user_favorites %}fas{% else %}far{% endif %} fa-heart"></i>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="product-fav-btn" title="Connectez-vous pour ajouter aux favoris">
+                            <i class="far fa-heart"></i>
+                        </a>
+                        {% endif %}
+                        <a href="{{ product.get_absolute_url }}">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}
+                            <div style="width:100%;height:100%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-image" style="font-size:2.5rem;color:var(--gray-300);"></i>
+                            </div>
+                            {% endif %}
+                        </a>
+                        <div class="product-actions">
+                            <button class="action-btn" onclick="addToCart({{ product.id }})" title="Ajouter au panier">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                            <a href="{{ product.get_absolute_url }}" class="action-btn" title="Voir le produit">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category.name }}</span>
+                        <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                        <div class="product-price">
+                            <span class="current">{{ product.price|intcomma }} FCFA</span>
+                            {% if product.old_price %}
+                            <span class="old">{{ product.old_price|intcomma }} FCFA</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-card-footer">
+                        <button class="product-quick-add" onclick="addToCart({{ product.id }})">
+                            <i class="fas fa-cart-plus"></i> Ajouter au panier
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="scroll-btn next" onclick="scrollProducts(this, 1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Products -->
+{% if latest_products %}
+<section class="section">
+    <div class="container">
+        <div class="section-header-row" data-aos="fade-up">
+            <h2><i class="fas fa-bolt" style="color:var(--primary);font-size:1.2rem;margin-right:8px;"></i> Nouveautés</h2>
+            <a href="{% url 'products:product_list' %}">
+                Voir tout <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="products-grid">
+            {% for product in latest_products %}
+            <div class="product-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                <span class="badge new">Nouveau</span>
+                {% if product.discount_percent > 0 %}
+                <span class="badge" style="left:auto;right:12px;">-{{ product.discount_percent }}%</span>
+                {% endif %}
+                <div class="product-image">
+                    {# Bouton favori en haut à droite #}
+                    {% if user.is_authenticated %}
+                    <button type="button"
+                            class="product-fav-btn {% if product.id in user_favorites %}is-fav{% endif %}"
+                            data-product-id="{{ product.id }}"
+                            title="{% if product.id in user_favorites %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}">
+                        <i class="{% if product.id in user_favorites %}fas{% else %}far{% endif %} fa-heart"></i>
+                    </button>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="product-fav-btn" title="Connectez-vous pour ajouter aux favoris">
+                        <i class="far fa-heart"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-image" style="font-size:2.5rem;color:var(--gray-300);"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="product-actions">
+                        <button class="action-btn" onclick="addToCart({{ product.id }})" title="Ajouter au panier">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                        <a href="{{ product.get_absolute_url }}" class="action-btn" title="Voir le produit">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                    <div class="product-price">
+                        <span class="current">{{ product.price|intcomma }} FCFA</span>
+                        {% if product.old_price %}
+                        <span class="old">{{ product.old_price|intcomma }} FCFA</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="product-card-footer">
+                    <button class="product-quick-add" onclick="addToCart({{ product.id }})">
+                        <i class="fas fa-cart-plus"></i> Ajouter au panier
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 40px;" data-aos="fade-up">
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                Voir tous les produits <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Pourquoi nous choisir ?</h2>
+            <p>Des avantages qui font la différence</p>
+            <div class="line"></div>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card" data-aos="fade-up">
+                <div class="icon"><i class="fas fa-truck"></i></div>
+                <h3>Livraison rapide</h3>
+                <p>Livraison dans toute la ville en 24-48h. Service fiable et ponctuel garanti.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="50">
+                <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Qualité garantie</h3>
+                <p>Produits sélectionnés avec soin pour vous offrir la meilleure qualité.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="icon"><i class="fas fa-money-bill-wave"></i></div>
+                <h3>Paiement à la livraison</h3>
+                <p>Payez en toute sécurité à la réception de votre commande.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="150">
+                <div class="icon"><i class="fas fa-headset"></i></div>
+                <h3>Support 24/7</h3>
+                <p>Notre équipe est disponible à tout moment pour vous accompagner.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="cta-banner">
+    <div class="container">
+        <h2 data-aos="fade-up">Prêt à transformer votre intérieur ?</h2>
+        <p data-aos="fade-up" data-aos-delay="50">Découvrez notre collection complète et trouvez ce qui correspond à votre style.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-white btn-lg" data-aos="fade-up" data-aos-delay="100">
+            <i class="fas fa-shopping-bag"></i> Explorer la boutique
+        </a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Hero Slider
+let currentSlide = 0;
+const totalSlides = 3;
+let slideInterval;
+
+function goToSlide(index) {
+    currentSlide = index;
+    const slides = document.getElementById('hero-slides');
+    if (slides) {
+        slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+    }
+    updateDots();
+    resetAutoSlide();
+}
+
+function changeSlide(direction) {
+    currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+    goToSlide(currentSlide);
+}
+
+function updateDots() {
+    document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlide);
+    });
+}
+
+function resetAutoSlide() {
+    clearInterval(slideInterval);
+    slideInterval = setInterval(() => changeSlide(1), 5000);
+}
+
+// Start auto-slide
+slideInterval = setInterval(() => changeSlide(1), 5000);
+
+// Product scroll
+function scrollProducts(btn, direction) {
+    const wrapper = btn.parentElement.querySelector('.products-scroll');
+    if (wrapper) {
+        const scrollAmount = 290 * 2;
+        wrapper.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+    }
+}
+
+// Touch support for slider
+let touchStartX = 0;
+const slider = document.getElementById('hero-slider');
+if (slider) {
+    slider.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    slider.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) {
+            changeSlide(diff > 0 ? 1 : -1);
+        }
+    }, { passive: true });
+}
+</script>
+{% endblock %}

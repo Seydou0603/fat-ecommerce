@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erreur serveur - FAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #1e293b;
+            padding: 24px;
+        }
+        .error-wrapper {
+            text-align: center;
+            max-width: 560px;
+            width: 100%;
+        }
+        .error-brand {
+            margin-bottom: 40px;
+        }
+        .error-brand span {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #E8771A;
+            letter-spacing: 2px;
+        }
+        .error-icon-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            animation: pulse-error 2s ease-in-out infinite;
+        }
+        .error-icon-circle i {
+            font-size: 3rem;
+            color: #dc2626;
+        }
+        @keyframes pulse-error {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); }
+        }
+        .error-code {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #dc2626;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .error-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+        .error-message {
+            font-size: 0.95rem;
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+        .error-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .btn-err {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 28px;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-err-primary {
+            background: linear-gradient(135deg, #E8771A, #C8610E);
+            color: #fff;
+        }
+        .btn-err-primary:hover {
+            background: linear-gradient(135deg, #C8610E, #A5500B);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(232, 119, 26, 0.35);
+        }
+        .btn-err-outline {
+            background: #fff;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+        }
+        .btn-err-outline:hover {
+            border-color: #E8771A;
+            color: #E8771A;
+            transform: translateY(-2px);
+        }
+        .error-footer {
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.82rem;
+            color: #9ca3af;
+        }
+        .error-footer i { color: #E8771A; }
+        .error-help {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            text-align: left;
+        }
+        .error-help h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        .error-help ul {
+            list-style: none;
+            padding: 0;
+        }
+        .error-help ul li {
+            font-size: 0.85rem;
+            color: #64748b;
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .error-help ul li i {
+            color: #E8771A;
+            width: 16px;
+            text-align: center;
+        }
+        @media (max-width: 480px) {
+            .error-code { font-size: 3.5rem; }
+            .error-title { font-size: 1.2rem; }
+            .error-icon-circle { width: 90px; height: 90px; }
+            .error-icon-circle i { font-size: 2.2rem; }
+            .error-actions { flex-direction: column; }
+            .btn-err { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-wrapper">
+        <div class="error-brand">
+            <span>FAT</span>
+        </div>
+        <div class="error-icon-circle">
+            <i class="fas fa-server"></i>
+        </div>
+        <h1 class="error-code">500</h1>
+        <h2 class="error-title">Erreur interne du serveur</h2>
+        <p class="error-message">
+            Une erreur inattendue s'est produite sur le serveur.
+            Notre équipe technique a été informée et travaille à résoudre le problème.
+        </p>
+
+        <div class="error-help">
+            <h4><i class="fas fa-lightbulb"></i> Que faire ?</h4>
+            <ul>
+                <li><i class="fas fa-redo"></i> Rafraîchissez la page dans quelques instants</li>
+                <li><i class="fas fa-home"></i> Retournez à la page d'accueil</li>
+                <li><i class="fas fa-clock"></i> Si le problème persiste, réessayez plus tard</li>
+                <li><i class="fas fa-phone"></i> Contactez-nous si nécessaire</li>
+            </ul>
+        </div>
+
+        <div class="error-actions">
+            <a href="/" class="btn-err btn-err-primary">
+                <i class="fas fa-home"></i> Retour à l'accueil
+            </a>
+            <button onclick="location.reload()" class="btn-err btn-err-outline">
+                <i class="fas fa-redo"></i> Rafraîchir la page
+            </button>
+        </div>
+
+        <div class="error-footer">
+            <p><i class="fas fa-shield-alt"></i> FAT - Furniture Accessories Textiles &copy; 2026</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}FAT - Furniture Accessories Textiles | Accueil{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content" data-aos="fade-right">
+            <span class="hero-badge">Bienvenue chez FAT</span>
+            <h1>Transformez votre intérieur avec <span>style & élégance</span></h1>
+            <p>Découvrez notre collection exclusive de mobilier, accessoires et textiles pour créer l'espace de vos rêves. Qualité premium, prix accessibles.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag"></i> Découvrir la boutique
+                </a>
+                <a href="{% url 'core:contact' %}" class="btn btn-outline">
+                    <i class="fas fa-phone-alt"></i> Nous contacter
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Nos Catégories</h2>
+            <p>Explorez notre large gamme de produits pour tous vos besoins</p>
+            <div class="accent-line"></div>
+        </div>
+
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" class="category-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}00">
+                {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                {% else %}
+                <div class="category-card-placeholder">
+                    <i class="{{ category.icon_class|default:'fas fa-couch' }}"></i>
+                </div>
+                {% endif %}
+                <div class="category-overlay">
+                    <h3>{{ category.name }}</h3>
+                    <span>{{ category.product_count }} produit{{ category.product_count|pluralize:"s" }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <div class="category-card" data-aos="fade-up">
+                <div class="category-card-placeholder">
+                    <i class="fas fa-couch"></i>
+                </div>
+                <div class="category-overlay">
+                    <h3>Mobilier</h3>
+                    <span>Bientôt disponible</span>
+                </div>
+            </div>
+            <div class="category-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="category-card-placeholder">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <div class="category-overlay">
+                    <h3>Accessoires</h3>
+                    <span>Bientôt disponible</span>
+                </div>
+            </div>
+            <div class="category-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="category-card-placeholder">
+                    <i class="fas fa-scroll"></i>
+                </div>
+                <div class="category-overlay">
+                    <h3>Textiles</h3>
+                    <span>Bientôt disponible</span>
+                </div>
+            </div>
+            <div class="category-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="category-card-placeholder">
+                    <i class="fas fa-blender"></i>
+                </div>
+                <div class="category-overlay">
+                    <h3>Électroménager</h3>
+                    <span>Bientôt disponible</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="section section-gray">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Produits en Vedette</h2>
+            <p>Notre sélection de produits phares</p>
+            <div class="accent-line"></div>
+        </div>
+
+        <div class="products-grid">
+            {% for product in featured_products %}
+            {% include 'includes/product_card.html' with product=product user_favorites=user_favorites %}
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;" data-aos="fade-up">
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                Voir tous les produits <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Products -->
+{% if latest_products %}
+<section class="section">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Nouveautés</h2>
+            <p>Les derniers produits ajoutés à notre catalogue</p>
+            <div class="accent-line"></div>
+        </div>
+
+        <div class="products-grid">
+            {% for product in latest_products %}
+            {% include 'includes/product_card.html' with product=product user_favorites=user_favorites %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="section section-gray">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2>Pourquoi Nous Choisir ?</h2>
+            <p>FAT, votre partenaire de confiance pour un intérieur d'exception</p>
+            <div class="accent-line"></div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" data-aos="fade-up">
+                <div class="feature-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h3>Qualité Premium</h3>
+                <p>Des produits soigneusement sélectionnés auprès des meilleurs fournisseurs pour garantir durabilité et esthétique.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h3>Livraison Rapide</h3>
+                <p>Service de livraison fiable et rapide dans toute la ville. Paiement à la livraison disponible.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <h3>Meilleurs Prix</h3>
+                <p>Des tarifs compétitifs et des promotions régulières pour rendre le luxe accessible à tous.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>Service Client</h3>
+                <p>Une équipe à votre écoute pour vous conseiller et vous accompagner dans vos choix.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

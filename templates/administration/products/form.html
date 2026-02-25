@@ -1,0 +1,106 @@
+{% extends 'administration/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'administration:product_list' %}" class="admin-back-link">
+    <i class="fas fa-arrow-left"></i> Retour aux produits
+</a>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-{% if is_edit %}edit{% else %}plus-circle{% endif %}"></i> {{ title }}</h3>
+    </div>
+    <div class="admin-card-body">
+        {% if form.errors %}
+        <div class="admin-form-errors">
+            <ul>
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                    <li><strong>{{ field }} :</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="admin-form">
+            {% csrf_token %}
+
+            <div class="admin-form-grid">
+                <div class="admin-form-group">
+                    <label>Catégorie <span class="required">*</span></label>
+                    {{ form.category }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Nom du produit <span class="required">*</span></label>
+                    {{ form.name }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Slug</label>
+                    {{ form.slug }}
+                    <p class="admin-form-help">Laissez vide pour générer automatiquement</p>
+                </div>
+                <div class="admin-form-group">
+                    <label>Prix (FCFA) <span class="required">*</span></label>
+                    {{ form.price }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Ancien prix (FCFA)</label>
+                    {{ form.old_price }}
+                    <p class="admin-form-help">Pour afficher une promotion</p>
+                </div>
+                <div class="admin-form-group">
+                    <label>Stock <span class="required">*</span></label>
+                    {{ form.stock }}
+                </div>
+
+                <div class="admin-form-group admin-form-full">
+                    <label>Description</label>
+                    {{ form.description }}
+                </div>
+
+                <div class="admin-form-group">
+                    <label>Image principale</label>
+                    {{ form.image }}
+                    {% if is_edit and product.image %}
+                    <p class="admin-form-help">Image actuelle : {{ product.image.name }}</p>
+                    {% endif %}
+                </div>
+                <div class="admin-form-group">
+                    <label>Image 2</label>
+                    {{ form.image2 }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Image 3</label>
+                    {{ form.image3 }}
+                </div>
+
+                <div class="admin-form-group">
+                    <div class="admin-form-check-group">
+                        {{ form.available }}
+                        <label>Produit disponible</label>
+                    </div>
+                </div>
+                <div class="admin-form-group">
+                    <div class="admin-form-check-group">
+                        {{ form.featured }}
+                        <label>Produit en vedette</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">
+                    <i class="fas fa-save"></i> {% if is_edit %}Enregistrer{% else %}Ajouter le produit{% endif %}
+                </button>
+                <a href="{% url 'administration:product_list' %}" class="admin-btn admin-btn-outline">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

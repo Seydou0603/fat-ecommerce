@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Page introuvable - FAT{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-container" data-aos="fade-up">
+        <div class="error-icon error-icon-info">
+            <i class="fas fa-search"></i>
+        </div>
+        <h1 class="error-code">404</h1>
+        <h2 class="error-title">Page introuvable</h2>
+        <p class="error-message">
+            La page que vous recherchez n'existe pas ou a été déplacée.
+            Vérifiez l'adresse ou explorez notre boutique.
+        </p>
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Retour à l'accueil
+            </a>
+            <a href="{% url 'products:product_list' %}" class="btn btn-outline">
+                <i class="fas fa-store"></i> Voir la boutique
+            </a>
+        </div>
+        <div class="error-suggestions">
+            <p><strong>Vous cherchez peut-être :</strong></p>
+            <div class="error-links">
+                <a href="{% url 'products:product_list' %}"><i class="fas fa-tag"></i> Nos produits</a>
+                <a href="{% url 'core:contact' %}"><i class="fas fa-envelope"></i> Contact</a>
+                <a href="{% url 'orders:order_track' %}"><i class="fas fa-truck"></i> Suivre ma commande</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Produits{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block page_title %}Gestion des produits{% endblock %}
+{% block page_subtitle %}Ajouter, modifier et gérer vos produits{% endblock %}
+
+{% block content %}
+<div class="admin-section-header">
+    <h2><i class="fas fa-box-open"></i> Tous les produits</h2>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:category_list' %}" class="admin-btn admin-btn-outline">
+            <i class="fas fa-tags"></i> Catégories
+        </a>
+        <a href="{% url 'administration:product_create' %}" class="admin-btn admin-btn-primary">
+            <i class="fas fa-plus"></i> Ajouter un produit
+        </a>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="admin-filters">
+    <a href="{% url 'administration:product_list' %}" class="admin-filter-btn {% if not status_filter and not category_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tous
+    </a>
+    <a href="?status=available" class="admin-filter-btn {% if status_filter == 'available' %}active{% endif %}">
+        <i class="fas fa-check-circle"></i> Disponibles
+    </a>
+    <a href="?status=unavailable" class="admin-filter-btn {% if status_filter == 'unavailable' %}active{% endif %}">
+        <i class="fas fa-eye-slash"></i> Désactivés
+    </a>
+    <a href="?status=low_stock" class="admin-filter-btn {% if status_filter == 'low_stock' %}active{% endif %}">
+        <i class="fas fa-exclamation-triangle"></i> Stock faible
+    </a>
+
+    <form method="GET" class="admin-search-box">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher un produit...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+
+<!-- Tableau -->
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Stock</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="admin-product-thumb">
+                    {% else %}
+                    <div class="admin-product-no-img"><i class="fas fa-image"></i></div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div>
+                        <strong>{{ product.name|truncatechars:35 }}</strong>
+                        {% if product.featured %}
+                        <span class="admin-badge" style="background:rgba(232,119,26,0.1); color:var(--admin-accent); margin-left:4px;">
+                            <i class="fas fa-star" style="font-size:0.6rem;"></i> Vedette
+                        </span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>{{ product.category.name }}</td>
+                <td>
+                    <strong>{{ product.price|intcomma }} F</strong>
+                    {% if product.old_price %}
+                    <br><small style="color:var(--gray-400); text-decoration:line-through;">{{ product.old_price|intcomma }} F</small>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.stock < 5 %}
+                    <span style="color:var(--danger); font-weight:700;">{{ product.stock }}</span>
+                    {% else %}
+                    {{ product.stock }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.available %}
+                    <span class="admin-badge admin-badge-active">Actif</span>
+                    {% else %}
+                    <span class="admin-badge admin-badge-blocked">Désactivé</span>
+                    {% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'administration:product_edit' product.pk %}" class="admin-btn admin-btn-sm admin-btn-secondary" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="POST" action="{% url 'administration:product_toggle' product.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        {% if product.available %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-outline-danger" title="Désactiver">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                        {% else %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-success" title="Activer">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% endif %}
+                    </form>
+                    <form method="POST" action="{% url 'administration:product_delete' product.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger" title="Supprimer" onclick="return confirm('Supprimer ce produit ?');">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--gray-400);">Aucun produit trouvé</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

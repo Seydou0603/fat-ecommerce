@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Mes commandes - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">Mes Commandes</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <a href="{% url 'accounts:profile' %}">Mon profil</a>
+            <span>/</span>
+            <span>Mes commandes</span>
+        </div>
+    </div>
+</div>
+
+<section class="orders-page">
+    <div class="container">
+        {% if orders %}
+        <div data-aos="fade-up">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Articles</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ order.order_number }}</td>
+                        <td>{{ order.created|date:"d/m/Y" }}</td>
+                        <td>
+                            {% for item in order.items.all %}
+                            <div style="font-size: 0.85rem;">{{ item.quantity }}x {{ item.product.name }}</div>
+                            {% endfor %}
+                        </td>
+                        <td style="font-weight: 600; color: var(--blue);">{{ order.total|intcomma }} FCFA</td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="cart-empty" data-aos="fade-up">
+            <i class="fas fa-box-open"></i>
+            <h2>Aucune commande</h2>
+            <p>Vous n'avez pas encore passé de commande.</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Découvrir nos produits
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

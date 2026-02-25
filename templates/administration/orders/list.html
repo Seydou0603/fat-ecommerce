@@ -1,0 +1,158 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Commandes{% endblock %}
+{% block nav_orders %}active{% endblock %}
+{% block page_title %}Gestion des commandes{% endblock %}
+{% block page_subtitle %}Suivre et gérer toutes les commandes{% endblock %}
+
+{% block content %}
+<!-- Stats rapides (selon rôle : commercial voit pending, magasinier voit accepted/ready_for_delivery, admin voit tout) -->
+<div class="admin-stats-grid">
+    <div class="admin-stat-card blue">
+        <div class="admin-stat-icon"><i class="fas fa-list"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.total }}</h3>
+            <p>Total</p>
+        </div>
+    </div>
+    <div class="admin-stat-card warning">
+        <div class="admin-stat-icon"><i class="fas fa-clock"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.pending }}</h3>
+            <p>En attente</p>
+        </div>
+    </div>
+    {% if is_magasinier or is_admin %}
+    <div class="admin-stat-card" style="--admin-stat-color:#0d9488;">
+        <div class="admin-stat-icon"><i class="fas fa-warehouse"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.accepted }}</h3>
+            <p>Au magasin</p>
+        </div>
+    </div>
+    <div class="admin-stat-card" style="--admin-stat-color:#7c3aed;">
+        <div class="admin-stat-icon"><i class="fas fa-hand-paper"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.ready_for_delivery }}</h3>
+            <p>Prêtes livraison</p>
+        </div>
+    </div>
+    {% endif %}
+    <div class="admin-stat-card orange">
+        <div class="admin-stat-icon"><i class="fas fa-truck"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.shipping }}</h3>
+            <p>En livraison</p>
+        </div>
+    </div>
+    <div class="admin-stat-card green">
+        <div class="admin-stat-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="admin-stat-info">
+            <h3>{{ stats.delivered }}</h3>
+            <p>Livrées</p>
+        </div>
+    </div>
+</div>
+
+<div class="admin-section-header">
+    <h2><i class="fas fa-shopping-cart"></i> Toutes les commandes</h2>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:export_orders_csv' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="admin-btn admin-btn-outline">
+            <i class="fas fa-file-csv"></i> Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="admin-filters">
+    <a href="{% url 'administration:order_list' %}" class="admin-filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Toutes
+    </a>
+    <a href="?status=pending" class="admin-filter-btn {% if status_filter == 'pending' %}active{% endif %}">
+        <i class="fas fa-clock"></i> En attente
+    </a>
+    <a href="?status=accepted" class="admin-filter-btn {% if status_filter == 'accepted' %}active{% endif %}">
+        <i class="fas fa-warehouse"></i> Au magasin
+    </a>
+    <a href="?status=ready_for_delivery" class="admin-filter-btn {% if status_filter == 'ready_for_delivery' %}active{% endif %}">
+        <i class="fas fa-hand-paper"></i> Prêtes livraison
+    </a>
+    <a href="?status=assigned" class="admin-filter-btn {% if status_filter == 'assigned' %}active{% endif %}">
+        <i class="fas fa-user-check"></i> Assignées
+    </a>
+    <a href="?status=shipping" class="admin-filter-btn {% if status_filter == 'shipping' %}active{% endif %}">
+        <i class="fas fa-truck"></i> En livraison
+    </a>
+    <a href="?status=delivered" class="admin-filter-btn {% if status_filter == 'delivered' %}active{% endif %}">
+        <i class="fas fa-check"></i> Livrées
+    </a>
+    <a href="?status=cancelled" class="admin-filter-btn {% if status_filter == 'cancelled' %}active{% endif %}">
+        <i class="fas fa-times"></i> Annulées
+    </a>
+
+    <form method="GET" class="admin-search-box">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <input type="text" name="q" value="{{ search }}" placeholder="N° commande, client, téléphone...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+
+<!-- Tableau -->
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Commune</th>
+                <th>Statut</th>
+                {% if is_admin or is_magasinier %}
+                <th>Livreur</th>
+                {% endif %}
+                <th>Total</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>
+                    <a href="{% url 'administration:order_detail' order.pk %}" class="admin-table-link">
+                        {{ order.order_number }}
+                    </a>
+                </td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.phone }}</td>
+                <td>{{ order.commune }}</td>
+                <td>
+                    <span class="admin-badge admin-badge-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                {% if is_admin or is_magasinier %}
+                <td>
+                    {% if order.delivery_person %}
+                    {{ order.delivery_person.get_full_name|default:order.delivery_person.username }}
+                    {% else %}
+                    <span style="color:var(--gray-400);">Non assigné</span>
+                    {% endif %}
+                </td>
+                {% endif %}
+                <td><strong>{{ order.total|intcomma }} F</strong></td>
+                <td>{{ order.created|date:"d/m/Y" }}</td>
+                <td>
+                    <a href="{% url 'administration:order_detail' order.pk %}" class="admin-btn admin-btn-sm admin-btn-outline">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if is_admin or is_magasinier %}9{% else %}8{% endif %}" style="text-align:center; padding:30px; color:var(--gray-400);">Aucune commande trouvée</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

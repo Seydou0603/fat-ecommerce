@@ -1,0 +1,106 @@
+{% extends 'administration/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Utilisateurs{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Gestion des utilisateurs{% endblock %}
+{% block page_subtitle %}Gérer les comptes clients et livreurs{% endblock %}
+
+{% block content %}
+<div class="admin-section-header">
+    <h2><i class="fas fa-users"></i> Tous les utilisateurs</h2>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:user_create' %}" class="admin-btn admin-btn-primary">
+            <i class="fas fa-plus"></i> Créer un utilisateur
+        </a>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="admin-filters">
+    <a href="{% url 'administration:user_list' %}" class="admin-filter-btn {% if not role_filter and not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tous
+    </a>
+    <a href="?role=client" class="admin-filter-btn {% if role_filter == 'client' %}active{% endif %}">
+        <i class="fas fa-user"></i> Clients
+    </a>
+    <a href="?role=livreur" class="admin-filter-btn {% if role_filter == 'livreur' %}active{% endif %}">
+        <i class="fas fa-motorcycle"></i> Livreurs
+    </a>
+    <a href="?status=active" class="admin-filter-btn {% if status_filter == 'active' %}active{% endif %}">
+        <i class="fas fa-check"></i> Actifs
+    </a>
+    <a href="?status=blocked" class="admin-filter-btn {% if status_filter == 'blocked' %}active{% endif %}">
+        <i class="fas fa-ban"></i> Bloqués
+    </a>
+
+    <form method="GET" class="admin-search-box">
+        {% if role_filter %}<input type="hidden" name="role" value="{{ role_filter }}">{% endif %}
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher un utilisateur...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+
+<!-- Tableau -->
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Rôle</th>
+                <th>Téléphone</th>
+                <th>Statut</th>
+                <th>Inscrit le</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    <div class="admin-user-cell">
+                        <div class="admin-user-avatar">
+                            {{ u.first_name|default:u.username|first|upper }}
+                        </div>
+                        <div>
+                            <div class="admin-user-name">
+                                {{ u.get_full_name|default:u.username }}
+                            </div>
+                            <div class="admin-user-email">{{ u.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    {% if u.is_superuser %}
+                    <span class="admin-badge admin-badge-admin">Superadmin</span>
+                    {% elif u.is_staff %}
+                    <span class="admin-badge admin-badge-admin">Staff</span>
+                    {% elif u.profile.role == 'livreur' %}
+                    <span class="admin-badge admin-badge-livreur">Livreur</span>
+                    {% else %}
+                    <span class="admin-badge admin-badge-client">Client</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.profile.phone|default:"-" }}</td>
+                <td>
+                    {% if u.is_active %}
+                    <span class="admin-badge admin-badge-active">Actif</span>
+                    {% else %}
+                    <span class="admin-badge admin-badge-blocked">Bloqué</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+                <td>
+                    <a href="{% url 'administration:user_detail' u.pk %}" class="admin-btn admin-btn-sm admin-btn-primary" title="Fiche client : infos, modifier, commandes, favoris">
+                        <i class="fas fa-user-cog"></i> Fiche client
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--gray-400);">Aucun utilisateur trouvé</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

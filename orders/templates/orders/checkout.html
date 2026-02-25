@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Passer la commande - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">Passer la commande</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <a href="{% url 'cart:cart_detail' %}">Panier</a>
+            <span>/</span>
+            <span>Commande</span>
+        </div>
+    </div>
+</div>
+
+<section class="checkout-page">
+    <div class="container">
+        {% if not user.is_authenticated %}
+        <div style="background: #D1ECF1; color: #0C5460; padding: 14px 20px; border-radius: var(--radius-sm); margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;" data-aos="fade-down">
+            <span><i class="fas fa-info-circle"></i> Vous commandez en tant qu'invité. <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" style="color: #0C5460; font-weight: 600; text-decoration: underline;">Connectez-vous</a> pour sauvegarder vos informations et suivre vos commandes.</span>
+        </div>
+        {% endif %}
+
+        <div class="checkout-grid">
+            <!-- Form -->
+            <div class="checkout-form-section" data-aos="fade-right">
+                <h2><i class="fas fa-user"></i> Informations du client</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_full_name">Nom complet *</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                        <ul class="form-errors">{% for e in form.full_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_phone"><i class="fas fa-phone-alt"></i> Téléphone *</label>
+                            <div class="phone-input-group">
+                                <span class="phone-prefix">+223</span>
+                                {{ form.phone }}
+                            </div>
+                            {% if form.phone.errors %}
+                            <ul class="form-errors">{% for e in form.phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_email"><i class="fas fa-envelope"></i> Email (facultatif)</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <ul class="form-errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <h2 style="margin-top: 30px;"><i class="fas fa-shipping-fast"></i> Adresse de livraison</h2>
+                    <div class="form-group">
+                        <label for="id_address">Adresse *</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                        <ul class="form-errors">{% for e in form.address.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_quartier">Quartier *</label>
+                            {{ form.quartier }}
+                            {% if form.quartier.errors %}
+                            <ul class="form-errors">{% for e in form.quartier.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_commune">Commune *</label>
+                            {{ form.commune }}
+                            {% if form.commune.errors %}
+                            <ul class="form-errors">{% for e in form.commune.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_city">Ville *</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}
+                        <ul class="form-errors">{% for e in form.city.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_additional_info">Informations complémentaires (optionnel)</label>
+                        {{ form.additional_info }}
+                    </div>
+
+                    <div class="payment-method">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <span>Paiement à la livraison</span>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin: 0;">Vous payez en espèces lors de la réception de votre commande.</p>
+                        </div>
+                    </div>
+
+                    <div style="background: #D4EDDA; color: #155724; padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: 0.85rem;">
+                        <i class="fas fa-phone-alt"></i> Nous vous contacterons par téléphone pour confirmer votre commande.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">
+                        <i class="fas fa-check"></i> Confirmer la commande
+                    </button>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary-card" data-aos="fade-left">
+                <h3><i class="fas fa-receipt"></i> Résumé</h3>
+                {% for item in cart %}
+                <div class="order-summary-item">
+                    <div>
+                        <span class="item-name">{{ item.product.name }}</span><br>
+                        <span class="item-qty">Qté: {{ item.quantity }}</span>
+                    </div>
+                    <span style="font-weight: 600;">{{ item.total_price|intcomma }} FCFA</span>
+                </div>
+                {% endfor %}
+
+                <div style="padding-top: 16px; margin-top: 8px;">
+                    <div class="cart-summary-row">
+                        <span>Sous-total</span>
+                        <span>{{ cart.get_total_price|intcomma }} FCFA</span>
+                    </div>
+                    <div class="cart-summary-row">
+                        <span>Livraison</span>
+                        <span style="color: var(--success);">À déterminer</span>
+                    </div>
+                    <div class="cart-summary-total">
+                        <span>Total</span>
+                        <span>{{ cart.get_total_price|intcomma }} FCFA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

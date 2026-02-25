@@ -1,0 +1,121 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Toutes les commandes - Espace Livreur{% endblock %}
+
+{% block page_title %}Toutes les commandes{% endblock %}
+
+{% block content %}
+
+<!-- Filtres -->
+<div class="delivery-filters">
+    <a href="{% url 'delivery:all_orders' %}" class="filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Toutes
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=pending" class="filter-btn {% if status_filter == 'pending' %}active{% endif %}">
+        <i class="fas fa-hourglass-half"></i> En attente
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=accepted" class="filter-btn {% if status_filter == 'accepted' %}active{% endif %}">
+        <i class="fas fa-thumbs-up"></i> Acceptées
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=assigned" class="filter-btn {% if status_filter == 'assigned' %}active{% endif %}">
+        <i class="fas fa-user-check"></i> Assignées
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=shipping" class="filter-btn {% if status_filter == 'shipping' %}active{% endif %}">
+        <i class="fas fa-truck"></i> En livraison
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=delivered" class="filter-btn {% if status_filter == 'delivered' %}active{% endif %}">
+        <i class="fas fa-check-circle"></i> Livrées
+    </a>
+    <a href="{% url 'delivery:all_orders' %}?status=cancelled" class="filter-btn {% if status_filter == 'cancelled' %}active{% endif %}">
+        <i class="fas fa-times-circle"></i> Annulées
+    </a>
+</div>
+
+{% if orders %}
+<div class="delivery-table-wrapper">
+    <table class="delivery-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Adresse</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th>Livreur assigné</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr{% if order.delivery_person == request.user %} style="background:#FFF9F2;"{% endif %}{% if not order.delivery_person and order.status == 'pending' or not order.delivery_person and order.status == 'accepted' %} style="background:#F0FFF4;"{% endif %}>
+                <td>
+                    <a href="{% url 'delivery:order_detail' order.order_number %}" class="order-link">
+                        {{ order.order_number }}
+                    </a>
+                </td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.phone }}</td>
+                <td>{{ order.commune }}, {{ order.quartier }}</td>
+                <td><strong>{{ order.total|intcomma }} FCFA</strong></td>
+                <td>
+                    <span class="status-badge status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if order.delivery_person %}
+                        {{ order.delivery_person.first_name|default:order.delivery_person.username }}
+                        {% if order.delivery_person == request.user %}
+                            <span style="color:#E8771A;font-weight:600;">(moi)</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="status-badge" style="background:#E8F5E9;color:#2E7D32;">Disponible</span>
+                    {% endif %}
+                </td>
+                <td>{{ order.created|date:"d/m/Y H:i" }}</td>
+                <td>
+                    {% if not order.delivery_person and order.status == 'pending' or not order.delivery_person and order.status == 'accepted' %}
+                        <form method="post" action="{% url 'delivery:take_order' order.order_number %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Prendre en charge cette commande ?');">
+                                <i class="fas fa-hand-paper"></i> Prendre
+                            </button>
+                        </form>
+                    {% elif order.delivery_person == request.user and order.status == 'shipping' %}
+                        <form method="post" action="{% url 'delivery:confirm_delivery' order.order_number %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm" style="background:#4CAF50;color:white;border:none;" onclick="return confirm('Confirmer que cette commande a été livrée ?');">
+                                <i class="fas fa-check-double"></i> Livrée
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'delivery:cancel_order' order.order_number %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Le client a refusé ? Annuler cette commande ?');">
+                                <i class="fas fa-ban"></i> Refusée
+                            </button>
+                        </form>
+                    {% elif order.delivery_person == request.user %}
+                        <a href="{% url 'delivery:order_detail' order.order_number %}" class="btn btn-sm" style="background:#1976D2;color:white;border:none;">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    {% else %}
+                        <span style="color:#9E9E9E;">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="delivery-empty">
+    <i class="fas fa-box-open"></i>
+    <h3>Aucune commande</h3>
+    <p>Aucune commande ne correspond à ce filtre.</p>
+</div>
+{% endif %}
+
+{% endblock %}

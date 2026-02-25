@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}
+{% if current_category %}{{ current_category.name }} - {% endif %}Boutique - FAT
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up">{% if current_category %}{{ current_category.name }}{% else %}Notre Boutique{% endif %}</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            {% if current_category %}
+            <a href="{% url 'products:product_list' %}">Boutique</a>
+            <span>/</span>
+            <span>{{ current_category.name }}</span>
+            {% else %}
+            <span>Boutique</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="shop-layout">
+        <!-- Sidebar -->
+        <aside class="shop-sidebar" data-aos="fade-right">
+            <div class="sidebar-widget">
+                <h3>Catégories</h3>
+                <ul class="category-list">
+                    <li>
+                        <a href="{% url 'products:product_list' %}" class="{% if not current_category %}active{% endif %}">
+                            Toutes les catégories
+                        </a>
+                    </li>
+                    {% for cat in categories %}
+                    <li>
+                        <a href="{{ cat.get_absolute_url }}" class="{% if current_category.slug == cat.slug %}active{% endif %}">
+                            {{ cat.name }}
+                            <span class="category-count">{{ cat.product_count }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="sidebar-widget">
+                <h3>Filtrer par prix</h3>
+                <form method="get" action="">
+                    {% if current_category %}
+                    {% endif %}
+                    <div class="form-group">
+                        <input type="number" name="min_price" class="form-input" placeholder="Prix min (FCFA)" value="{{ request.GET.min_price|default:'' }}" style="font-size: 0.85rem;">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="max_price" class="form-input" placeholder="Prix max (FCFA)" value="{{ request.GET.max_price|default:'' }}" style="font-size: 0.85rem;">
+                    </div>
+                    <input type="hidden" name="sort" value="{{ current_sort }}">
+                    <button type="submit" class="btn btn-primary btn-sm btn-block">Filtrer</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Products -->
+        <div>
+            <div class="shop-toolbar">
+                <span class="shop-result-count">
+                    {{ products.paginator.count }} produit{{ products.paginator.count|pluralize:"s" }} trouvé{{ products.paginator.count|pluralize:"s" }}
+                </span>
+                <div class="shop-sort">
+                    <select id="sort-select">
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Plus récents</option>
+                        <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Prix croissant</option>
+                        <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Prix décroissant</option>
+                        <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Nom (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                {% include 'includes/product_card.html' with product=product user_favorites=user_favorites %}
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <div class="pagination">
+                {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}{% if current_sort %}&sort={{ current_sort }}{% endif %}">&laquo; Précédent</a>
+                {% endif %}
+                {% for num in products.paginator.page_range %}
+                    {% if products.number == num %}
+                    <span class="current">{{ num }}</span>
+                    {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                    <a href="?page={{ num }}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Suivant &raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="cart-empty">
+                <i class="fas fa-box-open"></i>
+                <h2>Aucun produit trouvé</h2>
+                <p>Aucun produit dans cette catégorie pour le moment.</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">Voir tous les produits</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

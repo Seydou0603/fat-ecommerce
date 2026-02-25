@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Mes Favoris - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1 data-aos="fade-up"><i class="fas fa-heart"></i> Mes Favoris</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Favoris</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if favorites %}
+        <p style="color: var(--gray-500); margin-bottom: 24px;">{{ favorites|length }} produit{{ favorites|length|pluralize:"s" }} dans vos favoris</p>
+        <div class="products-grid">
+            {% for fav in favorites %}
+            <div class="product-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}25">
+                <div class="product-card-img">
+                    {% if fav.product.discount_percent > 0 %}
+                    <span class="product-badge">-{{ fav.product.discount_percent }}%</span>
+                    {% endif %}
+                    {% if fav.product.image %}
+                    <img src="{{ fav.product.image.url }}" alt="{{ fav.product.name }}">
+                    {% else %}
+                    <div class="product-img-placeholder">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    {% endif %}
+                    <div class="product-actions">
+                        <form method="post" action="{% url 'cart:cart_add' fav.product.id %}" class="add-cart-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="button" class="product-action-btn add-to-cart-btn" data-product-id="{{ fav.product.id }}">
+                                <i class="fas fa-shopping-bag"></i>
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'products:toggle_favorite' fav.product.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="product-action-btn" style="background: var(--danger); color: white;" title="Retirer des favoris">
+                                <i class="fas fa-heart-broken"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="product-card-body">
+                    <span class="product-card-category">{{ fav.product.category.name }}</span>
+                    <h3 class="product-card-title">
+                        <a href="{{ fav.product.get_absolute_url }}">{{ fav.product.name }}</a>
+                    </h3>
+                    <div class="product-card-price">
+                        <span class="price-current">{{ fav.product.price|intcomma }} FCFA</span>
+                        {% if fav.product.old_price %}
+                        <span class="price-old">{{ fav.product.old_price|intcomma }} FCFA</span>
+                        {% endif %}
+                    </div>
+                    {% if not fav.product.in_stock %}
+                    <span style="color: var(--danger); font-size: 0.8rem; font-weight: 600;">Rupture de stock</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="cart-empty" data-aos="fade-up">
+            <i class="fas fa-heart" style="color: var(--gray-300);"></i>
+            <h2>Aucun favori</h2>
+            <p>Vous n'avez pas encore ajouté de produits à vos favoris.</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Découvrir nos produits
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

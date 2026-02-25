@@ -1,0 +1,83 @@
+{% extends 'administration/base_magasinier.html' %}
+{% load humanize %}
+{% block title %}Historique{% endblock %}
+{% block nav_magasinier_history %}active{% endblock %}
+{% block page_title %}Historique des commandes préparées{% endblock %}
+{% block page_subtitle %}Commandes que vous avez fournies et envoyées à la livraison{% endblock %}
+
+{% block content %}
+<a href="{% if use_magasinier_space %}{% url 'magasinier:dashboard' %}{% else %}{% url 'administration:magasinier_dashboard' %}{% endif %}" class="admin-back-link"><i class="fas fa-arrow-left"></i> Tableau de bord</a>
+
+<!-- Filtres par statut -->
+<div class="admin-filters" style="margin-bottom:20px;">
+    <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}" class="admin-filter-btn {% if not status_filter %}active{% endif %}">
+        <i class="fas fa-list"></i> Tout
+    </a>
+    <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}?status=ready_for_delivery" class="admin-filter-btn {% if status_filter == 'ready_for_delivery' %}active{% endif %}">
+        <i class="fas fa-box"></i> Prêtes livraison
+    </a>
+    <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}?status=assigned" class="admin-filter-btn {% if status_filter == 'assigned' %}active{% endif %}">
+        <i class="fas fa-user-tag"></i> Assignées
+    </a>
+    <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}?status=shipping" class="admin-filter-btn {% if status_filter == 'shipping' %}active{% endif %}">
+        <i class="fas fa-truck"></i> En livraison
+    </a>
+    <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}?status=delivered" class="admin-filter-btn {% if status_filter == 'delivered' %}active{% endif %}">
+        <i class="fas fa-check-circle"></i> Livrées
+    </a>
+</div>
+
+<form method="GET" class="admin-search-box" style="margin-bottom:20px;">
+    <input type="text" name="q" value="{{ search }}" placeholder="N° commande, client, téléphone...">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <button type="submit"><i class="fas fa-search"></i></button>
+</form>
+
+{% if orders %}
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Commune</th>
+                <th>Total</th>
+                <th>Date fourni</th>
+                <th>Statut</th>
+                <th>Livreur</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><a href="{% if use_magasinier_space %}{% url 'magasinier:order_detail' order.pk %}{% else %}{% url 'administration:magasinier_order_detail' order.pk %}{% endif %}" class="admin-table-link">{{ order.order_number }}</a></td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.commune }}</td>
+                <td><strong>{{ order.total|intcomma }} F</strong></td>
+                <td>
+                    {% if order.fourni_at %}
+                        <span style="color:#065F46;"><i class="fas fa-calendar-check"></i> {{ order.fourni_at|date:"d/m/Y H:i" }}</span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                <td>{% if order.delivery_person %}{{ order.delivery_person.get_full_name|default:order.delivery_person.username }}{% else %}—{% endif %}</td>
+                <td>
+                    <a href="{% if use_magasinier_space %}{% url 'magasinier:order_detail' order.pk %}{% else %}{% url 'administration:magasinier_order_detail' order.pk %}{% endif %}" class="admin-btn admin-btn-sm admin-btn-outline"><i class="fas fa-eye"></i> Voir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p style="color:var(--gray-400);font-size:0.85rem;">Affichage des 100 derniers enregistrements.</p>
+{% else %}
+<div class="admin-empty" style="text-align:center; padding:40px;">
+    <i class="fas fa-history" style="font-size:3rem; color:var(--gray-400);"></i>
+    <h3>Aucun historique</h3>
+    <p>Vous n'avez pas encore de commandes préparées (fournies et envoyées à la livraison).</p>
+</div>
+{% endif %}
+{% endblock %}

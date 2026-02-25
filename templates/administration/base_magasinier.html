@@ -1,0 +1,117 @@
+{% load static %}
+{% load humanize %}
+{% load admin_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B4F8A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>{% block title %}Magasinier{% endblock %} - FAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% admin_unread_count as notif_count %}
+    <div class="admin-body">
+        <div class="admin-sidebar-overlay" id="sidebar-overlay"></div>
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:dashboard' %}{% else %}{% url 'administration:magasinier_dashboard' %}{% endif %}" class="admin-sidebar-brand">
+                    <img src="{% static 'images/logo.jpg' %}" alt="FAT" class="admin-sidebar-logo">
+                    <span>FAT Magasinier<small>Espace magasin</small></span>
+                </a>
+                <button class="admin-sidebar-close" id="sidebar-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="admin-sidebar-user">
+                <div class="admin-sidebar-user-avatar"><i class="fas fa-warehouse"></i></div>
+                <div class="admin-sidebar-user-info">
+                    <h4>{{ user.first_name|default:user.username }}</h4>
+                    <span>Magasinier</span>
+                </div>
+            </div>
+            <nav class="admin-sidebar-nav">
+                <div class="admin-sidebar-section">Principal</div>
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:dashboard' %}{% else %}{% url 'administration:magasinier_dashboard' %}{% endif %}" class="admin-sidebar-link {% block nav_magasinier_dashboard %}{% endblock %}">
+                    <i class="fas fa-tachometer-alt"></i> Tableau de bord
+                </a>
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:order_list' %}{% else %}{% url 'administration:magasinier_order_list' %}{% endif %}" class="admin-sidebar-link {% block nav_magasinier_orders %}{% endblock %}">
+                    <i class="fas fa-box-open"></i> Commandes à préparer
+                </a>
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:history' %}{% else %}{% url 'administration:magasinier_history' %}{% endif %}" class="admin-sidebar-link {% block nav_magasinier_history %}{% endblock %}">
+                    <i class="fas fa-history"></i> Historique
+                </a>
+                <div class="admin-sidebar-divider"></div>
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:notification_list' %}{% else %}{% url 'administration:notification_list' %}{% endif %}" class="admin-sidebar-link {% block nav_notifications %}{% endblock %}">
+                    <i class="fas fa-bell"></i> Notifications
+                    {% if notif_count > 0 %}<span class="admin-sidebar-badge">{{ notif_count }}</span>{% endif %}
+                </a>
+                <div class="admin-sidebar-divider"></div>
+                <a href="{% url 'core:home' %}" class="admin-sidebar-link" target="_blank"><i class="fas fa-external-link-alt"></i> Voir le site</a>
+                <a href="{% if use_magasinier_space %}{% url 'magasinier:logout' %}{% else %}{% url 'administration:logout' %}{% endif %}" class="admin-sidebar-link"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </nav>
+        </aside>
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button class="admin-topbar-toggle" id="topbar-toggle"><i class="fas fa-bars"></i></button>
+                    <div class="admin-topbar-title">
+                        <h1>{% block page_title %}Magasinier{% endblock %}</h1>
+                        <p>{% block page_subtitle %}{% endblock %}</p>
+                    </div>
+                </div>
+                <div class="admin-topbar-actions">
+                    <a href="{% if use_magasinier_space %}{% url 'magasinier:notification_list' %}{% else %}{% url 'administration:notification_list' %}{% endif %}" class="admin-topbar-btn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        {% if notif_count > 0 %}<span class="admin-topbar-badge">{{ notif_count }}</span>{% endif %}
+                    </a>
+                    <span class="admin-topbar-user"><i class="fas fa-user-circle"></i> <span>{{ user.first_name|default:user.username }}</span></span>
+                </div>
+            </header>
+            {% if messages %}
+            <div class="admin-messages">
+                {% for message in messages %}
+                <div class="admin-alert admin-alert-{{ message.tags }}">
+                    <span>{{ message }}</span>
+                    <button class="admin-alert-close" onclick="this.parentElement.remove();">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="admin-content">{% block content %}{% endblock %}</div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            var sidebar = document.getElementById('admin-sidebar');
+            var overlay = document.getElementById('sidebar-overlay');
+            var toggle = document.getElementById('topbar-toggle');
+            var closeBtn = document.getElementById('sidebar-close');
+            function openSidebar() {
+                if (!sidebar) return;
+                sidebar.classList.add('active');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeSidebar() {
+                if (!sidebar) return;
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            if (toggle) toggle.addEventListener('click', openSidebar);
+            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+            if (overlay) overlay.addEventListener('click', closeSidebar);
+            document.querySelectorAll('.admin-sidebar-link').forEach(function(link) {
+                link.addEventListener('click', function() { if (window.innerWidth <= 768) closeSidebar(); });
+            });
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

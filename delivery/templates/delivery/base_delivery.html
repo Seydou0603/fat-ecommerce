@@ -1,0 +1,363 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Espace Livreur - FAT{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/delivery.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="delivery-body">
+
+    <!-- Delivery Sidebar -->
+    <aside class="delivery-sidebar" id="delivery-sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'delivery:dashboard' %}" class="sidebar-brand">
+                <img src="{% static 'images/logo.jpg' %}" alt="FAT" class="sidebar-logo">
+                <span>Espace Livreur</span>
+            </a>
+            <button class="sidebar-close" id="sidebar-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="sidebar-user-info">
+                <h4>{{ user.first_name|default:user.username }}</h4>
+                <span>Livreur</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'delivery:dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Tableau de bord</span>
+            </a>
+            <a href="{% url 'delivery:all_orders' %}" class="sidebar-link {% if request.resolver_match.url_name == 'all_orders' %}active{% endif %}">
+                <i class="fas fa-list-alt"></i>
+                <span>Toutes les commandes</span>
+            </a>
+            <a href="{% url 'delivery:assigned_orders' %}" class="sidebar-link {% if request.resolver_match.url_name == 'assigned_orders' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}">
+                <i class="fas fa-box"></i>
+                <span>Mes livraisons</span>
+            </a>
+            <a href="{% url 'delivery:delivery_history' %}" class="sidebar-link {% if request.resolver_match.url_name == 'delivery_history' %}active{% endif %}">
+                <i class="fas fa-history"></i>
+                <span>Historique</span>
+            </a>
+            <a href="{% url 'delivery:notifications' %}" class="sidebar-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                {% if unread_delivery_notifications > 0 %}
+                <span class="sidebar-badge">{{ unread_delivery_notifications }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'delivery:statistics' %}" class="sidebar-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i>
+                <span>Statistiques</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="{% url 'delivery:logout' %}" class="sidebar-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="delivery-main">
+        <!-- Top Navbar -->
+        <header class="delivery-topbar">
+            <button class="topbar-toggle" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="topbar-title">
+                {% block page_title %}Tableau de bord{% endblock %}
+            </div>
+
+            <div class="topbar-actions">
+                <a href="{% url 'delivery:notifications' %}" class="topbar-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_delivery_notifications > 0 %}
+                    <span class="topbar-badge">{{ unread_delivery_notifications }}</span>
+                    {% endif %}
+                </a>
+                <div class="topbar-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ user.first_name|default:user.username }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="delivery-messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="delivery-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Container pour les toasts de notification -->
+    <div id="notification-toast-container" style="position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:10px;max-width:380px;width:calc(100% - 40px);"></div>
+
+    <script>
+        // Sidebar toggle
+        const sidebar = document.getElementById('delivery-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const toggleBtn = document.getElementById('sidebar-toggle');
+        const closeBtn = document.getElementById('sidebar-close');
+
+        function openSidebar() {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+    </script>
+
+    <script>
+    (function() {
+        // ========== NOTIFICATION SONORE NOUVELLES COMMANDES ==========
+
+        var CHECK_INTERVAL = 15000; // Vérifier toutes les 15 secondes
+        var lastCheckTime = new Date().toISOString();
+        var audioCtx = null;
+        var soundEnabled = false;
+
+        // Activer le son au premier clic/touch (requis par les navigateurs)
+        function enableSound() {
+            if (!soundEnabled) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                soundEnabled = true;
+                document.removeEventListener('click', enableSound);
+                document.removeEventListener('touchstart', enableSound);
+            }
+        }
+        document.addEventListener('click', enableSound);
+        document.addEventListener('touchstart', enableSound);
+
+        // Jouer un son de notification (type message reçu)
+        function playNotificationSound() {
+            if (!audioCtx || !soundEnabled) return;
+            try {
+                // Son 1 : "ding" aigu
+                var osc1 = audioCtx.createOscillator();
+                var gain1 = audioCtx.createGain();
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc1.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.1);
+                gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc1.start(audioCtx.currentTime);
+                osc1.stop(audioCtx.currentTime + 0.4);
+
+                // Son 2 : "dong" une octave plus haut (délai 0.15s)
+                var osc2 = audioCtx.createOscillator();
+                var gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1320, audioCtx.currentTime + 0.15);
+                gain2.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain2.gain.setValueAtTime(0.25, audioCtx.currentTime + 0.15);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc2.start(audioCtx.currentTime + 0.15);
+                osc2.stop(audioCtx.currentTime + 0.6);
+
+                // Son 3 : encore plus haut (délai 0.3s)
+                var osc3 = audioCtx.createOscillator();
+                var gain3 = audioCtx.createGain();
+                osc3.connect(gain3);
+                gain3.connect(audioCtx.destination);
+                osc3.type = 'sine';
+                osc3.frequency.setValueAtTime(1760, audioCtx.currentTime + 0.3);
+                gain3.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain3.gain.setValueAtTime(0.2, audioCtx.currentTime + 0.3);
+                gain3.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+                osc3.start(audioCtx.currentTime + 0.3);
+                osc3.stop(audioCtx.currentTime + 0.8);
+            } catch(e) {
+                console.log('Erreur son:', e);
+            }
+        }
+
+        // Afficher un toast de notification
+        function showNotificationToast(order) {
+            var container = document.getElementById('notification-toast-container');
+            if (!container) return;
+
+            var toast = document.createElement('div');
+            toast.style.cssText = 'background:white;border-radius:12px;padding:16px 20px;box-shadow:0 8px 30px rgba(0,0,0,0.15);border-left:4px solid #E8771A;display:flex;gap:14px;align-items:flex-start;animation:slideInRight 0.4s ease;cursor:pointer;';
+            toast.innerHTML =
+                '<div style="width:42px;height:42px;border-radius:50%;background:#FFF7ED;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                    '<i class="fas fa-shopping-bag" style="color:#E8771A;font-size:1.1rem;"></i>' +
+                '</div>' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:700;font-size:0.88rem;color:#1F2937;margin-bottom:3px;">Nouvelle commande !</div>' +
+                    '<div style="font-size:0.82rem;color:#6B7280;">' + order.full_name + ' - ' + order.commune + '</div>' +
+                    '<div style="font-size:0.82rem;font-weight:600;color:#E8771A;margin-top:2px;">' +
+                        Number(order.total).toLocaleString('fr-FR') + ' FCFA' +
+                    '</div>' +
+                '</div>' +
+                '<button onclick="this.parentElement.remove();" style="background:none;border:none;color:#9CA3AF;font-size:1.2rem;cursor:pointer;padding:0;line-height:1;">&times;</button>';
+
+            toast.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'BUTTON') {
+                    window.location.href = '{% url "delivery:all_orders" %}';
+                }
+            });
+
+            container.appendChild(toast);
+
+            // Supprimer après 8 secondes
+            setTimeout(function() {
+                if (toast.parentElement) {
+                    toast.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(function() { toast.remove(); }, 300);
+                }
+            }, 8000);
+        }
+
+        // Mettre à jour le badge de notifications dans la topbar et sidebar
+        function updateBadges(unreadCount) {
+            // Topbar badge
+            var topbarBtn = document.querySelector('.topbar-btn[title="Notifications"]');
+            if (topbarBtn) {
+                var badge = topbarBtn.querySelector('.topbar-badge');
+                if (unreadCount > 0) {
+                    if (!badge) {
+                        badge = document.createElement('span');
+                        badge.className = 'topbar-badge';
+                        topbarBtn.appendChild(badge);
+                    }
+                    badge.textContent = unreadCount;
+                } else if (badge) {
+                    badge.remove();
+                }
+            }
+            // Sidebar badge
+            var sidebarNotifLink = document.querySelector('.sidebar-nav a[href*="notifications"]');
+            if (sidebarNotifLink) {
+                var sBadge = sidebarNotifLink.querySelector('.sidebar-badge');
+                if (unreadCount > 0) {
+                    if (!sBadge) {
+                        sBadge = document.createElement('span');
+                        sBadge.className = 'sidebar-badge';
+                        sidebarNotifLink.appendChild(sBadge);
+                    }
+                    sBadge.textContent = unreadCount;
+                } else if (sBadge) {
+                    sBadge.remove();
+                }
+            }
+        }
+
+        // Vérifier les nouvelles commandes
+        function checkNewOrders() {
+            fetch('{% url "delivery:check_new_orders" %}?since=' + encodeURIComponent(lastCheckTime))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.new_count > 0) {
+                        // Jouer le son
+                        playNotificationSound();
+
+                        // Afficher les toasts pour chaque nouvelle commande
+                        data.orders.forEach(function(order) {
+                            showNotificationToast(order);
+                        });
+
+                        // Notification navigateur (si autorisée)
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification('FAT - Nouvelle commande', {
+                                body: data.new_count + ' nouvelle(s) commande(s) disponible(s) !',
+                                icon: '{% static "images/logo.jpg" %}',
+                            });
+                        }
+                    }
+
+                    // Mettre à jour les badges
+                    updateBadges(data.unread_notifications);
+
+                    // Sauvegarder le temps du serveur pour le prochain check
+                    if (data.server_time) {
+                        lastCheckTime = data.server_time;
+                    }
+                })
+                .catch(function(err) {
+                    console.log('Check commandes erreur:', err);
+                });
+        }
+
+        // Demander la permission pour les notifications navigateur
+        if ('Notification' in window && Notification.permission === 'default') {
+            // On attend un clic pour demander la permission
+            document.addEventListener('click', function askPerm() {
+                Notification.requestPermission();
+                document.removeEventListener('click', askPerm);
+            }, { once: true });
+        }
+
+        // Lancer le polling
+        setInterval(checkNewOrders, CHECK_INTERVAL);
+
+        // Premier check après 3 secondes
+        setTimeout(checkNewOrders, 3000);
+    })();
+    </script>
+
+    <style>
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+    </style>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'delivery/base_delivery.html' %}
+{% load humanize %}
+
+{% block title %}Notifications - Espace Livreur{% endblock %}
+
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+
+{% if notifications %}
+<div class="notifications-list">
+    {% for notif in notifications %}
+    <div class="notification-card {% if not notif.is_read %}notification-unread{% endif %}">
+        <div class="notification-icon">
+            {% if notif.notification_type == 'new_assignment' %}
+            <i class="fas fa-box" style="color: var(--orange);"></i>
+            {% elif notif.notification_type == 'order_update' %}
+            <i class="fas fa-sync-alt" style="color: var(--blue);"></i>
+            {% else %}
+            <i class="fas fa-info-circle" style="color: var(--gray-500);"></i>
+            {% endif %}
+        </div>
+        <div class="notification-content">
+            <h4>{{ notif.title }}</h4>
+            <p>{{ notif.message }}</p>
+            <span class="notification-time">
+                <i class="fas fa-clock"></i> {{ notif.created|timesince }} ago
+            </span>
+        </div>
+        {% if notif.order %}
+        <a href="{% url 'delivery:order_detail' notif.order.order_number %}" class="notification-action">
+            <i class="fas fa-eye"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="delivery-empty">
+    <i class="fas fa-bell-slash"></i>
+    <h3>Aucune notification</h3>
+    <p>Vous n'avez pas encore de notifications.</p>
+</div>
+{% endif %}
+
+{% endblock %}

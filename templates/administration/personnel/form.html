@@ -1,0 +1,102 @@
+{% extends 'administration/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block nav_personnel %}active{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'administration:personnel_list' %}" class="admin-back-link">
+    <i class="fas fa-arrow-left"></i> Retour aux livreurs
+</a>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-motorcycle"></i> {{ title }}</h3>
+    </div>
+    <div class="admin-card-body">
+        {% if form.errors %}
+        <div class="admin-form-errors">
+            <ul>
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                    <li><strong>{{ field }} :</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="POST" class="admin-form">
+            {% csrf_token %}
+
+            <div class="admin-form-grid">
+                <div class="admin-form-group">
+                    <label>Nom d'utilisateur <span class="required">*</span></label>
+                    {{ form.username }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Email <span class="required">*</span></label>
+                    {{ form.email }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Prénom <span class="required">*</span></label>
+                    {{ form.first_name }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Nom <span class="required">*</span></label>
+                    {{ form.last_name }}
+                </div>
+
+                {% if not is_edit %}
+                <div class="admin-form-group">
+                    <label>Mot de passe <span class="required">*</span></label>
+                    {{ form.password1 }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Confirmer le mot de passe <span class="required">*</span></label>
+                    {{ form.password2 }}
+                </div>
+                {% endif %}
+
+                <div class="admin-form-group">
+                    <label>Téléphone <span class="required">*</span></label>
+                    <div class="phone-input-group">
+                        <span class="phone-prefix">+223</span>
+                        {{ form.phone }}
+                    </div>
+                </div>
+                <div class="admin-form-group">
+                    <label>Commune</label>
+                    {{ form.commune }}
+                </div>
+                <div class="admin-form-group">
+                    <label>Ville</label>
+                    {{ form.city }}
+                </div>
+                <div class="admin-form-group admin-form-full">
+                    <label>Adresse</label>
+                    {{ form.address }}
+                </div>
+
+                {% if is_edit %}
+                <div class="admin-form-group">
+                    <div class="admin-form-check-group">
+                        {{ form.is_active }}
+                        <label>Compte actif</label>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn admin-btn-primary">
+                    <i class="fas fa-save"></i> {% if is_edit %}Enregistrer{% else %}Créer le livreur{% endif %}
+                </button>
+                <a href="{% url 'administration:personnel_list' %}" class="admin-btn admin-btn-outline">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

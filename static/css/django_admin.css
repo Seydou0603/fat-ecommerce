@@ -1,0 +1,587 @@
+/* ========================================
+   FAT Administration - Django Admin
+   Couleurs alignées sur le site (orange / bleu)
+   Responsive complet
+   ======================================== */
+
+:root {
+    --django-primary: #E8771A;
+    --django-primary-light: #F5A623;
+    --django-primary-dark: #C8610E;
+    --django-primary-glow: rgba(232, 119, 26, 0.12);
+    --django-secondary: #1B4F8A;
+    --django-secondary-dark: #133A66;
+    --django-secondary-light: #2A6BB5;
+    --django-white: #fff;
+    --django-gray-50: #F8FAFC;
+    --django-gray-100: #F1F5F9;
+    --django-gray-200: #E2E8F0;
+    --django-gray-700: #334155;
+    --django-gray-900: #0F172A;
+    --django-radius: 8px;
+    --django-transition: all 0.2s ease;
+    --django-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------- Corps ---------- */
+body {
+    background: var(--django-gray-50) !important;
+    font-family: var(--django-font) !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+/* ---------- En-tête ---------- */
+#header {
+    background: linear-gradient(135deg, var(--django-secondary) 0%, var(--django-secondary-dark) 100%) !important;
+    color: var(--django-white) !important;
+    padding: 12px 24px !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+    color: var(--django-white) !important;
+    font-weight: 700 !important;
+    font-size: 1.2rem !important;
+}
+
+#branding h1 a:hover {
+    color: var(--django-primary-light) !important;
+}
+
+#user-tools {
+    color: rgba(255,255,255,0.85) !important;
+    font-size: 0.82rem !important;
+}
+
+#user-tools a:link,
+#user-tools a:visited {
+    color: var(--django-white) !important;
+    border-bottom-color: rgba(255,255,255,0.3) !important;
+}
+
+#user-tools a:hover {
+    color: var(--django-primary-light) !important;
+    border-bottom-color: var(--django-primary-light) !important;
+}
+
+/* ---------- Contenu ---------- */
+#content {
+    padding: 20px 24px !important;
+    max-width: 1400px;
+}
+
+#content h1 {
+    color: var(--django-gray-900) !important;
+    font-size: 1.4rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 18px !important;
+}
+
+/* ---------- Modules et cartes ---------- */
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: linear-gradient(135deg, var(--django-secondary) 0%, var(--django-secondary-dark) 100%) !important;
+    color: var(--django-white) !important;
+    padding: 10px 16px !important;
+    border-radius: var(--django-radius) var(--django-radius) 0 0 !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+}
+
+.module,
+#content-main .module {
+    background: var(--django-white) !important;
+    border-radius: var(--django-radius) !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+    overflow: hidden !important;
+    margin-bottom: 18px !important;
+    border: 1px solid var(--django-gray-200) !important;
+}
+
+.module table { border: none !important; }
+
+.module td,
+.module th {
+    border-bottom: 1px solid var(--django-gray-200) !important;
+    padding: 10px 16px !important;
+}
+
+/* ---------- Boutons ---------- */
+input[type=submit],
+input[type=button],
+.submit-row input,
+.button,
+a.button {
+    background: var(--django-primary) !important;
+    color: var(--django-white) !important;
+    border: none !important;
+    border-radius: var(--django-radius) !important;
+    padding: 10px 20px !important;
+    font-weight: 600 !important;
+    transition: var(--django-transition) !important;
+    box-shadow: 0 2px 4px rgba(232, 119, 26, 0.2) !important;
+    font-family: var(--django-font) !important;
+    font-size: 0.85rem !important;
+    cursor: pointer !important;
+}
+
+input[type=submit]:hover,
+input[type=button]:hover,
+.submit-row input:hover,
+.button:hover,
+a.button:hover {
+    background: var(--django-primary-dark) !important;
+    color: var(--django-white) !important;
+    box-shadow: 0 4px 10px rgba(232, 119, 26, 0.3) !important;
+}
+
+.submit-row {
+    padding: 12px 16px !important;
+    border-radius: 0 0 var(--django-radius) var(--django-radius) !important;
+    background: var(--django-gray-50) !important;
+    border-top: 1px solid var(--django-gray-200) !important;
+}
+
+.addlink,
+.add-row a {
+    color: var(--django-primary) !important;
+    font-weight: 600 !important;
+}
+
+.addlink:hover,
+.add-row a:hover {
+    color: var(--django-primary-dark) !important;
+}
+
+.deletelink {
+    color: #EF4444 !important;
+}
+
+.deletelink:hover {
+    color: #DC2626 !important;
+}
+
+/* ---------- Liens ---------- */
+#content-main a:link,
+#content a:link {
+    color: var(--django-secondary) !important;
+    transition: var(--django-transition) !important;
+}
+
+#content-main a:hover,
+#content a:hover {
+    color: var(--django-primary) !important;
+}
+
+/* ---------- Formulaire ---------- */
+input[type=text],
+input[type=password],
+input[type=email],
+input[type=url],
+input[type=number],
+input[type=tel],
+textarea,
+select {
+    border: 1.5px solid var(--django-gray-200) !important;
+    border-radius: var(--django-radius) !important;
+    padding: 8px 12px !important;
+    transition: var(--django-transition) !important;
+    font-family: var(--django-font) !important;
+    font-size: 0.88rem !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--django-primary) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--django-primary-glow) !important;
+}
+
+.aligned label {
+    font-weight: 600 !important;
+    color: var(--django-gray-700) !important;
+    font-size: 0.82rem !important;
+}
+
+fieldset {
+    border-radius: var(--django-radius) !important;
+}
+
+/* ---------- Sidebar (Django 4.1+) ---------- */
+#nav-sidebar {
+    background: var(--django-white) !important;
+    border-right: 1px solid var(--django-gray-200) !important;
+}
+
+#nav-sidebar .module {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+#nav-sidebar .module caption {
+    border-radius: var(--django-radius) !important;
+}
+
+#nav-sidebar a.current {
+    background: var(--django-primary-glow) !important;
+    color: var(--django-primary-dark) !important;
+    font-weight: 600 !important;
+    border-left: 3px solid var(--django-primary) !important;
+}
+
+#nav-sidebar a:hover {
+    background: var(--django-gray-100) !important;
+    color: var(--django-primary) !important;
+}
+
+/* ---------- Tableau de bord ---------- */
+#content-main .app-app label a,
+#content-main .app-app a {
+    color: var(--django-secondary) !important;
+    font-weight: 500 !important;
+}
+
+#content-main .app-app:hover {
+    background: var(--django-gray-50) !important;
+}
+
+#content-main .app-module table th {
+    background: var(--django-gray-100) !important;
+    color: var(--django-gray-700) !important;
+    font-weight: 600 !important;
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* ---------- Changelist ---------- */
+#changelist-filter {
+    background: var(--django-white) !important;
+    border-radius: var(--django-radius) !important;
+    border: 1px solid var(--django-gray-200) !important;
+}
+
+#changelist-filter h2 {
+    background: var(--django-gray-100) !important;
+    color: var(--django-gray-700) !important;
+    padding: 10px 14px !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+}
+
+#changelist-filter li.selected a {
+    color: var(--django-primary) !important;
+    font-weight: 600 !important;
+}
+
+#changelist table thead th {
+    background: var(--django-gray-100) !important;
+    font-weight: 600 !important;
+    font-size: 0.78rem !important;
+}
+
+#changelist table tbody tr:hover td {
+    background: var(--django-gray-50) !important;
+}
+
+.paginator {
+    background: var(--django-gray-50) !important;
+    border-radius: 0 0 var(--django-radius) var(--django-radius) !important;
+    border-top: 1px solid var(--django-gray-200) !important;
+    padding: 10px 14px !important;
+    font-size: 0.82rem !important;
+}
+
+/* ---------- Messages ---------- */
+.messagelist li {
+    border-radius: var(--django-radius) !important;
+    padding: 10px 16px !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    margin-bottom: 8px !important;
+}
+
+.messagelist li.success {
+    background: #D1FAE5 !important;
+    color: #065F46 !important;
+    border-left: 4px solid #10B981 !important;
+}
+
+.messagelist li.warning {
+    background: #FEF3C7 !important;
+    color: #92400E !important;
+    border-left: 4px solid #F59E0B !important;
+}
+
+.messagelist li.error {
+    background: #FEE2E2 !important;
+    color: #991B1B !important;
+    border-left: 4px solid #EF4444 !important;
+}
+
+.messagelist li.info {
+    background: #DBEAFE !important;
+    color: #1E40AF !important;
+    border-left: 4px solid #3B82F6 !important;
+}
+
+/* ---------- Breadcrumbs ---------- */
+div.breadcrumbs {
+    background: var(--django-gray-100) !important;
+    padding: 10px 24px !important;
+    font-size: 0.82rem !important;
+    color: var(--django-gray-700) !important;
+    border-bottom: 1px solid var(--django-gray-200) !important;
+}
+
+div.breadcrumbs a {
+    color: var(--django-secondary) !important;
+}
+
+div.breadcrumbs a:hover {
+    color: var(--django-primary) !important;
+}
+
+/* ---------- Related widget wrapper ---------- */
+.related-widget-wrapper {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+/* ---------- Object tools ---------- */
+.object-tools li a {
+    background: var(--django-secondary) !important;
+    border-radius: var(--django-radius) !important;
+    padding: 6px 14px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+}
+
+.object-tools li a:hover {
+    background: var(--django-secondary-dark) !important;
+}
+
+/* ---------- Help text ---------- */
+.help,
+.helptext {
+    font-size: 0.75rem !important;
+    color: #94A3B8 !important;
+}
+
+/* ---------- Errors ---------- */
+.errornote,
+.errorlist li {
+    background: #FEE2E2 !important;
+    color: #991B1B !important;
+    border-radius: var(--django-radius) !important;
+    border-left: 4px solid #EF4444 !important;
+    padding: 8px 14px !important;
+    font-size: 0.85rem !important;
+}
+
+ul.errorlist {
+    padding: 0 !important;
+    margin: 4px 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE — 1024px
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    #header {
+        padding: 10px 16px !important;
+    }
+
+    #content {
+        padding: 16px !important;
+    }
+
+    #changelist-filter {
+        margin-bottom: 14px !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE — 768px (Mobile)
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    #header {
+        padding: 10px 12px !important;
+        flex-wrap: wrap !important;
+    }
+
+    #branding h1,
+    #branding h1 a:link {
+        font-size: 1rem !important;
+    }
+
+    #user-tools {
+        font-size: 0.75rem !important;
+    }
+
+    #content {
+        padding: 12px 10px !important;
+    }
+
+    #content h1 {
+        font-size: 1.15rem !important;
+    }
+
+    .module td,
+    .module th {
+        padding: 8px 10px !important;
+        font-size: 0.82rem !important;
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2 {
+        padding: 8px 12px !important;
+        font-size: 0.82rem !important;
+    }
+
+    input[type=submit],
+    input[type=button],
+    .submit-row input,
+    .button,
+    a.button {
+        padding: 8px 16px !important;
+        font-size: 0.82rem !important;
+    }
+
+    .submit-row {
+        padding: 10px 12px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .submit-row input {
+        flex: 1 !important;
+        min-width: 120px !important;
+    }
+
+    .aligned label {
+        display: block !important;
+        padding: 0 0 4px !important;
+        width: auto !important;
+    }
+
+    .aligned .form-row {
+        padding: 8px 10px !important;
+    }
+
+    input[type=text],
+    input[type=password],
+    input[type=email],
+    input[type=url],
+    input[type=number],
+    input[type=tel],
+    textarea,
+    select {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 10px 12px !important;
+        font-size: 0.85rem !important;
+    }
+
+    div.breadcrumbs {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+    }
+
+    #changelist-filter {
+        width: 100% !important;
+        position: static !important;
+        margin-bottom: 12px !important;
+    }
+
+    #changelist table {
+        font-size: 0.78rem !important;
+    }
+
+    #changelist table thead th {
+        padding: 8px 10px !important;
+        font-size: 0.72rem !important;
+    }
+
+    #changelist table td {
+        padding: 8px 10px !important;
+    }
+
+    .object-tools {
+        padding: 0 !important;
+        margin-bottom: 10px !important;
+    }
+
+    .object-tools li {
+        margin-left: 0 !important;
+        margin-right: 6px !important;
+    }
+
+    .object-tools li a {
+        padding: 6px 12px !important;
+        font-size: 0.75rem !important;
+    }
+
+    .related-widget-wrapper {
+        flex-wrap: wrap !important;
+    }
+
+    #nav-sidebar {
+        width: 100% !important;
+        position: static !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE — 480px (Small Mobile)
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+    #header {
+        padding: 8px 10px !important;
+    }
+
+    #branding h1,
+    #branding h1 a:link {
+        font-size: 0.9rem !important;
+    }
+
+    #content {
+        padding: 10px 8px !important;
+    }
+
+    #content h1 {
+        font-size: 1.05rem !important;
+    }
+
+    .module td,
+    .module th {
+        padding: 6px 8px !important;
+        font-size: 0.78rem !important;
+    }
+
+    input[type=submit],
+    input[type=button],
+    .submit-row input,
+    .button,
+    a.button {
+        padding: 8px 12px !important;
+        font-size: 0.78rem !important;
+        width: 100% !important;
+    }
+
+    .submit-row input {
+        min-width: 100% !important;
+    }
+
+    #changelist table {
+        font-size: 0.75rem !important;
+    }
+}

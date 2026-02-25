@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Commande confirmée - FAT{% endblock %}
+
+{% block content %}
+
+<section class="confirmation-page">
+    <div class="confirmation-card" data-aos="zoom-in">
+        <div class="confirmation-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h1>Commande Confirmée !</h1>
+        <p class="order-num">{{ order.order_number }}</p>
+        <p>Merci pour votre commande ! Nous vous contacterons au <strong>{{ order.phone }}</strong> pour confirmer la livraison.</p>
+
+        <div style="background: var(--gray-50); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 24px; text-align: left;">
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>Client :</strong> {{ order.full_name }}</p>
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>Téléphone :</strong> {{ order.phone }}</p>
+            {% if order.email %}
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>Email :</strong> {{ order.email }}</p>
+            {% endif %}
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>Livraison :</strong> {{ order.full_address }}</p>
+            <p style="margin-bottom: 8px; font-size: 0.9rem;"><strong>Total :</strong> <span style="color: var(--orange); font-weight: 700;">{{ order.total|intcomma }} FCFA</span></p>
+            <p style="font-size: 0.9rem;"><strong>Paiement :</strong> À la livraison</p>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:order_history' %}" class="btn btn-primary">
+                <i class="fas fa-box"></i> Mes commandes
+            </a>
+            {% else %}
+            <a href="{% url 'orders:order_track' %}" class="btn btn-primary">
+                <i class="fas fa-search"></i> Suivre ma commande
+            </a>
+            {% endif %}
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                <i class="fas fa-shopping-bag"></i> Continuer les achats
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

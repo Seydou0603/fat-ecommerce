@@ -1,0 +1,48 @@
+{% extends 'administration/base_magasinier.html' %}
+{% load humanize %}
+{% block title %}Commandes à préparer{% endblock %}
+{% block nav_magasinier_orders %}active{% endblock %}
+{% block page_title %}Commandes à préparer{% endblock %}
+{% block page_subtitle %}{{ count }} commande(s) assignée(s) à vous{% endblock %}
+
+{% block content %}
+<a href="{% if use_magasinier_space %}{% url 'magasinier:dashboard' %}{% else %}{% url 'administration:magasinier_dashboard' %}{% endif %}" class="admin-back-link"><i class="fas fa-arrow-left"></i> Tableau de bord</a>
+
+<form method="GET" class="admin-search-box" style="margin-bottom:20px;">
+    <input type="text" name="q" value="{{ search }}" placeholder="N° commande, client, téléphone...">
+    <button type="submit"><i class="fas fa-search"></i></button>
+</form>
+
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Commune</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><a href="{% if use_magasinier_space %}{% url 'magasinier:order_detail' order.pk %}{% else %}{% url 'administration:magasinier_order_detail' order.pk %}{% endif %}" class="admin-table-link">{{ order.order_number }}</a></td>
+                <td>{{ order.full_name }}</td>
+                <td>{{ order.phone }}</td>
+                <td>{{ order.commune }}</td>
+                <td><strong>{{ order.total|intcomma }} F</strong></td>
+                <td>{{ order.created|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <a href="{% if use_magasinier_space %}{% url 'magasinier:order_detail' order.pk %}{% else %}{% url 'administration:magasinier_order_detail' order.pk %}{% endif %}" class="admin-btn admin-btn-sm admin-btn-primary"><i class="fas fa-check"></i> Préparer</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--gray-400);">Aucune commande à préparer</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

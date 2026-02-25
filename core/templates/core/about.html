@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}À propos - FAT{% endblock %}
+
+{% block content %}
+
+<div class="about-hero">
+    <div class="container">
+        <h1 data-aos="fade-up">À Propos de FAT</h1>
+        <p data-aos="fade-up" data-aos-delay="100">Furniture Accessories Textiles - Votre destination pour un intérieur d'exception</p>
+    </div>
+</div>
+
+<section class="about-content">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-text" data-aos="fade-right">
+                <h2>Notre Histoire</h2>
+                <p>FAT (Furniture Accessories Textiles) est né de la passion de transformer les espaces de vie en lieux d'exception. Nous croyons que chacun mérite un intérieur qui reflète sa personnalité et son style.</p>
+                <p>Depuis notre création, nous nous engageons à offrir des produits de qualité supérieure - du mobilier élégant aux textiles raffinés, en passant par les accessoires de décoration et l'électroménager moderne.</p>
+                <p>Notre mission est simple : rendre le design d'intérieur accessible à tous, avec un service client irréprochable et des prix justes.</p>
+            </div>
+            <div data-aos="fade-left">
+                <img src="{% static 'images/logo.jpg' %}" alt="FAT Logo" style="border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); width: 100%;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-gray">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card" data-aos="fade-up">
+                <div class="feature-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3>Notre Vision</h3>
+                <p>Devenir la référence en matière de mobilier et de décoration d'intérieur, en proposant les tendances les plus actuelles.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h3>Notre Mission</h3>
+                <p>Offrir des produits de qualité au meilleur prix, avec un service personnalisé et une livraison rapide.</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Nos Valeurs</h3>
+                <p>Qualité, transparence, satisfaction client et engagement envers l'excellence dans tout ce que nous faisons.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

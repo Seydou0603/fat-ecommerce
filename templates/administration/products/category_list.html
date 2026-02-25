@@ -1,0 +1,54 @@
+{% extends 'administration/base_admin.html' %}
+
+{% block title %}Catégories{% endblock %}
+{% block nav_categories %}active{% endblock %}
+{% block page_title %}Gestion des catégories{% endblock %}
+{% block page_subtitle %}Organiser vos produits par catégorie{% endblock %}
+
+{% block content %}
+<div class="admin-section-header">
+    <h2><i class="fas fa-tags"></i> Toutes les catégories</h2>
+    <div class="admin-section-actions">
+        <a href="{% url 'administration:category_create' %}" class="admin-btn admin-btn-primary">
+            <i class="fas fa-plus"></i> Ajouter une catégorie
+        </a>
+    </div>
+</div>
+
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Icône</th>
+                <th>Nom</th>
+                <th>Slug</th>
+                <th>Produits</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+            <tr>
+                <td><i class="{{ cat.icon_class|default:'fas fa-tag' }}" style="font-size:1.2rem; color:var(--admin-accent);"></i></td>
+                <td><strong>{{ cat.name }}</strong></td>
+                <td style="color:var(--gray-400);">{{ cat.slug }}</td>
+                <td>{{ cat.product_count_val }} produit{{ cat.product_count_val|pluralize:"s" }}</td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'administration:category_edit' cat.pk %}" class="admin-btn admin-btn-sm admin-btn-secondary">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="POST" action="{% url 'administration:category_delete' cat.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger" onclick="return confirm('Supprimer cette catégorie et tous ses produits ?');">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--gray-400);">Aucune catégorie</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

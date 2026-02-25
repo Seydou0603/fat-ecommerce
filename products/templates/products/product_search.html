@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Recherche : {{ query }} - FAT{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <h1>Résultats de recherche</h1>
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Accueil</a>
+            <span>/</span>
+            <span>Recherche : "{{ query }}"</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if products %}
+        <div class="shop-toolbar">
+            <span class="results-count">
+                <strong>{{ products.paginator.count }}</strong> résultat{{ products.paginator.count|pluralize:"s" }} pour "<strong>{{ query }}</strong>"
+            </span>
+        </div>
+
+        <div class="products-grid">
+            {% for product in products %}
+            {% include 'includes/product_card.html' with product=product user_favorites=user_favorites %}
+            {% endfor %}
+        </div>
+
+        {% if products.has_other_pages %}
+        <div class="pagination">
+            {% if products.has_previous %}
+            <a href="?q={{ query }}&page={{ products.previous_page_number }}"><i class="fas fa-chevron-left"></i></a>
+            {% endif %}
+            {% for num in products.paginator.page_range %}
+                {% if products.number == num %}
+                <span class="current">{{ num }}</span>
+                {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                <a href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if products.has_next %}
+            <a href="?q={{ query }}&page={{ products.next_page_number }}"><i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h3>Aucun résultat</h3>
+            <p>Aucun produit ne correspond à "{{ query }}". Essayez avec d'autres mots-clés.</p>
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary">Voir tous les produits</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

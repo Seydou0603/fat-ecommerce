@@ -1,0 +1,407 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion Livreur - FAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #f0f2f5;
+        }
+
+        /* --- Panneau gauche --- */
+        .login-panel-left {
+            width: 45%;
+            background: linear-gradient(135deg, #0f2b4e 0%, #1B4F8A 50%, #2A6BB5 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 50px;
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+        }
+        .login-panel-left::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -15%;
+            width: 400px;
+            height: 400px;
+            background: rgba(232, 119, 26, 0.12);
+            border-radius: 50%;
+        }
+        .login-panel-left::after {
+            content: '';
+            position: absolute;
+            bottom: -15%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(232, 119, 26, 0.08);
+            border-radius: 50%;
+        }
+        .left-content {
+            position: relative;
+            z-index: 2;
+            max-width: 380px;
+        }
+        .left-icon {
+            width: 90px;
+            height: 90px;
+            background: rgba(232, 119, 26, 0.2);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        .left-icon i {
+            font-size: 2.5rem;
+            color: #F5A623;
+        }
+        .left-content h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+        .left-content h1 span {
+            color: #F5A623;
+        }
+        .left-content p {
+            font-size: 1rem;
+            opacity: 0.75;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .feature-item .fi-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .feature-item .fi-icon i {
+            font-size: 1rem;
+            color: #F5A623;
+        }
+        .feature-item span {
+            font-size: 0.92rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* --- Panneau droit --- */
+        .login-panel-right {
+            width: 55%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-logo {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .login-logo img {
+            height: 55px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .login-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #212121;
+            margin-bottom: 6px;
+        }
+        .login-header p {
+            font-size: 0.88rem;
+            color: #9E9E9E;
+        }
+
+        /* Messages */
+        .login-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .login-alert-error { background: #FEE2E2; color: #991B1B; }
+        .login-alert-success { background: #D1FAE5; color: #065F46; }
+        .login-alert-info { background: #DBEAFE; color: #1E40AF; }
+        .login-alert-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.6;
+        }
+        .login-alert-close:hover { opacity: 1; }
+
+        /* Form */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .field-group {
+            position: relative;
+        }
+        .field-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #424242;
+            margin-bottom: 8px;
+        }
+        .field-group label i {
+            color: #E8771A;
+            margin-right: 6px;
+            width: 16px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            color: #212121;
+            background: #FAFAFA;
+            transition: all 0.3s ease;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: #E8771A;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(232, 119, 26, 0.1);
+        }
+        .field-input::placeholder { color: #BDBDBD; }
+
+        .pw-wrapper { position: relative; }
+        .pw-wrapper .field-input { padding-right: 50px; }
+        .pw-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #BDBDBD;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: color 0.2s;
+        }
+        .pw-toggle:hover { color: #E8771A; }
+
+        .phone-input-group { display: flex; align-items: stretch; }
+        .phone-input-group .phone-prefix {
+            display: flex; align-items: center;
+            background: #F3F4F6; border: 2px solid #E0E0E0; border-right: none;
+            border-radius: 12px 0 0 12px; padding: 0 14px;
+            font-weight: 600; color: #424242; font-size: 0.95rem;
+            white-space: nowrap; user-select: none;
+        }
+        .phone-input-group .field-input {
+            border-radius: 0 12px 12px 0 !important; flex: 1; min-width: 0;
+        }
+        .phone-input-group:focus-within .phone-prefix { border-color: #E8771A; }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #E8771A, #C8610E);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-top: 4px;
+        }
+        .login-btn:hover {
+            background: linear-gradient(135deg, #C8610E, #A5500B);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(232, 119, 26, 0.35);
+        }
+        .login-btn:active { transform: translateY(0); }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #EEEEEE;
+        }
+        .login-footer p {
+            font-size: 0.8rem;
+            color: #9E9E9E;
+            margin-bottom: 4px;
+        }
+        .login-footer p:first-child {
+            font-size: 0.85rem;
+            color: #616161;
+            font-weight: 500;
+        }
+        .login-footer i { color: #E8771A; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .login-panel-left { width: 40%; padding: 40px 30px; }
+            .login-panel-right { width: 60%; }
+            .left-content h1 { font-size: 1.7rem; }
+        }
+        @media (max-width: 700px) {
+            body { flex-direction: column; }
+            .login-panel-left {
+                width: 100%;
+                padding: 40px 30px 30px;
+                min-height: auto;
+            }
+            .left-content { text-align: center; max-width: 100%; }
+            .left-content h1 { font-size: 1.5rem; }
+            .left-content p { margin-bottom: 24px; font-size: 0.9rem; }
+            .features-list { display: none; }
+            .left-icon { margin: 0 auto 20px; width: 70px; height: 70px; border-radius: 18px; }
+            .left-icon i { font-size: 2rem; }
+            .login-panel-right { width: 100%; padding: 30px 24px 40px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Panneau gauche -->
+    <div class="login-panel-left">
+        <div class="left-content">
+            <div class="left-icon">
+                <i class="fas fa-truck-fast"></i>
+            </div>
+            <h1>Espace <span>Livreur</span></h1>
+            <p>Connectez-vous pour gérer vos livraisons et suivre vos commandes en temps réel.</p>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="fi-icon"><i class="fas fa-box"></i></div>
+                    <span>Consulter toutes les commandes</span>
+                </div>
+                <div class="feature-item">
+                    <div class="fi-icon"><i class="fas fa-hand-pointer"></i></div>
+                    <span>Accepter vos livraisons assignées</span>
+                </div>
+                <div class="feature-item">
+                    <div class="fi-icon"><i class="fas fa-clipboard-check"></i></div>
+                    <span>Valider les commandes livrées</span>
+                </div>
+                <div class="feature-item">
+                    <div class="fi-icon"><i class="fas fa-chart-pie"></i></div>
+                    <span>Suivre vos statistiques</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panneau droit -->
+    <div class="login-panel-right">
+        <div class="login-card">
+            <div class="login-logo">
+                <img src="{% static 'images/logo.jpg' %}" alt="FAT">
+            </div>
+            <div class="login-header">
+                <h2>Connexion</h2>
+                <p>Accédez à votre espace livreur</p>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="login-alert login-alert-{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button class="login-alert-close" onclick="this.parentElement.remove();">&times;</button>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                <div class="field-group">
+                    <label for="phone"><i class="fas fa-phone-alt"></i> Téléphone</label>
+                    <div class="phone-input-group">
+                        <span class="phone-prefix">+223</span>
+                        <input type="text" id="phone" name="phone" class="field-input"
+                               placeholder="XX XX XX XX" required autofocus inputmode="tel">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label for="password"><i class="fas fa-lock"></i>Mot de passe</label>
+                    <div class="pw-wrapper">
+                        <input type="password" id="password" name="password" class="field-input"
+                               placeholder="Votre mot de passe" required>
+                        <button type="button" class="pw-toggle" onclick="togglePw()">
+                            <i class="fas fa-eye" id="pw-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p><i class="fas fa-shield-halved"></i> Accès réservé aux livreurs FAT</p>
+                <p>Votre compte est créé par l'administrateur</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePw() {
+            const inp = document.getElementById('password');
+            const eye = document.getElementById('pw-eye');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                eye.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                inp.type = 'password';
+                eye.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>
